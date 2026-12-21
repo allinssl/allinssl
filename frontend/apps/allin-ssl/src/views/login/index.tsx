@@ -29,7 +29,7 @@ export default defineComponent({
 					<div class={styles.loginBox}>
 						<div class={styles.leftSection}>
 							<h2 class={styles.leftTitle}>
-								<img src="/static/images/logo.png" alt="logo" class={styles.logo} />
+								<img src={isDark.value ? '/static/images/logo-dark.png' : '/static/images/logo.png'} alt="logo" class={styles.logo} />
 								<span>{$t('t_2_1747047214975')}</span>
 							</h2>
 							<div class={styles.leftImageWrapper}>

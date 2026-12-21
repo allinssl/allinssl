@@ -1,0 +1,1 @@
+const s="_baseCard_6wwsu_1",n="_sectionTitle_6wwsu_9",e="_formGrid_6wwsu_29",t="_generalSettingsCard_6wwsu_39",a="_notifyChannelsCard_6wwsu_57",r={baseCard:s,sectionTitle:n,formGrid:e,generalSettingsCard:t,notifyChannelsCard:a};export{r as s};

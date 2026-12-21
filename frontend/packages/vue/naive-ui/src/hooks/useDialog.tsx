@@ -1,3 +1,4 @@
+import { useDiscreteTheme } from '../theme'
 import { getCurrentInstance, h, ref, shallowRef } from 'vue'
 import { useDialog as useNaiveDialog, createDiscreteApi, type DialogOptions, NIcon } from 'naive-ui'
 import { Info24Filled, ErrorCircle24Filled, CheckmarkCircle24Filled } from '@vicons/fluent'
@@ -90,7 +91,7 @@ export default function useDialog(options?: CustomDialogOptions) {
 		}
 
 		// 创建discreteDialog实例
-		const { dialog } = createDiscreteApi(['dialog'])
+		const { dialog } = createDiscreteApi(['dialog'], { configProviderProps: useDiscreteTheme() })
 		dialogInstance.value = dialog.create(config)
 		return dialogInstance.value
 	}

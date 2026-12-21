@@ -1,7 +1,7 @@
 import { useNodeValidator } from '@components/FlowChart/lib/verify'
 import { useStore } from '@components/FlowChart/useStore'
 import { useThemeCssVar } from '@baota/naive-ui/theme'
-import { PropType, computed, onUnmounted, watch, unref } from 'vue'
+import { PropType, computed, inject, onBeforeUnmount, watch, unref } from 'vue'
 
 export interface BaseNodeProps<T = Record<string, any>> {
 	node: {
@@ -27,20 +27,32 @@ export function useBaseNodeValidator<T extends Record<string, any>>(
 		return validationResult.value.valid ? 'var(--n-primary-color)' : 'var(--n-warning-color)'
 	})
 
-	// 监听是否刷新节点
+	const switchable = inject<boolean>('switchableWorkflow', false)
+	const refresh = () => {
+		registerCompatValidator(props.node.id, unref(rules), props.node.config)
+		validate(props.node.id)
+		if (isRefreshNode.value === props.node.id) isRefreshNode.value = null
+	}
+
+	// 切换后允许立即保存，当前模板的节点必须同步注册，旧模板的定时器不能再回写。
 	watch(
-		() => isRefreshNode.value,
-		(newVal) => {
-			useTimeoutFn(() => {
-				registerCompatValidator(props.node.id, unref(rules), props.node.config)
-				validate(props.node.id)
-				isRefreshNode.value = null
-			}, 500)
+		() => switchable ? [props.node.id, props.node.config, isRefreshNode.value] : isRefreshNode.value,
+		(_, __, onCleanup) => {
+			if (switchable) {
+				const id = props.node.id
+				refresh()
+				onCleanup(() => unregisterValidator(id))
+				return
+			}
+			const { stop } = useTimeoutFn(refresh, 500)
+			onCleanup(stop)
 		},
 		{ immediate: true },
 	)
 
-	onUnmounted(() => unregisterValidator(props.node.id))
+	onBeforeUnmount(() => {
+		if (!switchable) unregisterValidator(props.node.id)
+	})
 
 	// 渲染节点状态
 	const renderNode = () => (

@@ -38,7 +38,7 @@ export default defineComponent({
 							<NTabPane key={tab.key} name={tab.key} class={`${index === 0 ? 'main-tabs' : ''}`}>
 								{{
 									tab: () => (
-										<div class="flex items-center my-[1rem] px-[0.8rem] py-[0.4rem] rounded-[0.8rem] transition-all duration-300 hover:bg-black/5 ">
+										<div class="flex items-center my-[1rem] px-[0.8rem] py-[0.4rem] rounded-[0.8rem]">
 											<span class="ml-[0.8rem] font-semibold">{tab.title}</span>
 										</div>
 									),

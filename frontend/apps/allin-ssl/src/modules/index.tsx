@@ -106,6 +106,7 @@ export const ModuleSlot = vue.defineComponent({
 })
 
 export const ModuleContent = vue.defineComponent({
+  name: 'ModuleContent',
   props: ['view', 'name'],
   setup(props) {
     const route = useRoute()
@@ -140,6 +141,13 @@ export const ModuleRoot = vue.defineComponent({
   props: ['view'],
   setup: props => () => vue.h(rootComponent || props.view),
 })
+
+// 内置导航调整只作用于未被模块接管的菜单和页面。
+export function hasModuleNavigationOverride(keys: string[]): boolean {
+  return !!rootComponent || replacements.has('layout') || keys.some(key =>
+    replacements.has(key) || menus.some(menu => menu.key === key || menu.group === key)
+  )
+}
 
 export function applyModuleMenus(original: MenuOption[], router: Router): MenuOption[] {
   const items: MenuOption[] = original.map(item => ({ ...item, children: item.children?.map(child => ({ ...child })) }))

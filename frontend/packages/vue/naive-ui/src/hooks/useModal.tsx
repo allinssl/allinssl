@@ -21,7 +21,7 @@ import {
   ModalOptions,
 } from "naive-ui";
 import { isBoolean } from "@baota/utils/type";
-import { useTheme } from "../theme";
+import { useDiscreteTheme } from "../theme";
 import { translation } from "../locals/translation";
 
 import customProvider from "../components/customProvider";
@@ -73,15 +73,11 @@ const mountApps = (app: App, resources: any) => {
 
 // 自定义Modal钩子函数
 const useModal = (options: CustomModalOptions) => {
-  const { theme, themeOverrides } = useTheme();
   // 创建discreteModal实例 - 这个可以在任何地方使用
   const { modal, message, unmount, app } = createDiscreteApi(
     ["modal", "message"],
     {
-      configProviderProps: {
-        theme: theme.value,
-        themeOverrides: themeOverrides.value,
-      },
+      configProviderProps: useDiscreteTheme(),
     }
   );
 
@@ -203,7 +199,7 @@ const useModal = (options: CustomModalOptions) => {
         cancelHandler.value?.();
         // 调用外部传入的取消回调
         onCancel?.(() => {});
-        unmount(); // 卸载
+        // 浅色弹窗交给 NModal 完成关闭，提前卸载会截断弹窗和遮罩的退出动画。
         return true;
       },
       content: () => {
@@ -266,12 +262,6 @@ const useModal = (options: CustomModalOptions) => {
 
         return h(wrapper, { ref: wrapperRef });
       },
-      // onAfterLeave: () => {
-      // 	// 调用组件内注册的取消方法
-      // 	cancelHandler.value?.()
-      // 	// 调用外部传入的取消回调
-      // 	onCancel?.(() => {})
-      // },
     };
     const footerComp = computed(() => {
       if (isBoolean(optionsRef.value.footer) && optionsRef.value.footer) {
@@ -316,6 +306,14 @@ const useModal = (options: CustomModalOptions) => {
     if (optionsRef.value.footer) config.footer = () => footerComp.value;
     // 合并Modal配置
     Object.assign(config, modelOptions);
+    const afterLeave = config.onAfterLeave;
+    config.onAfterLeave = () => {
+      try {
+        afterLeave?.();
+      } finally {
+        unmount();
+      }
+    };
     if (instance) {
       const currentNaiveModal = getNaiveModal();
       if (currentNaiveModal) {

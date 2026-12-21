@@ -4,6 +4,7 @@ import { useThemeCssVar } from "@baota/naive-ui/theme";
 
 import { useController } from "./useController";
 import BaseComponent from "@components/BaseLayout";
+import { ListBatchActions } from "@components/ListControls";
 import EmptyState from "@components/TableEmptyState";
 import { useStore } from "./useStore";
 
@@ -35,7 +36,7 @@ export default defineComponent({
               headerLeft: () => (
                 <NButton
                   type="primary"
-                  size="large"
+                  size="medium"
                   class="gradient-primary-btn px-5"
                   onClick={openCreateLeafCertModal}
                 >
@@ -43,7 +44,7 @@ export default defineComponent({
                 </NButton>
               ),
               headerRight: () => (
-                <div class="flex items-center gap-2 flex-1">
+                <div class="flex items-center gap-2 flex-1 min-w-0 flex-wrap justify-end">
                   <NSelect
                     options={[
                       { label: "全部", value: "" },
@@ -53,15 +54,15 @@ export default defineComponent({
                       })),
                     ]}
                     placeholder="请选择中间证书"
-                    size="large"
+                    size="medium"
                     style={{ width: "180px" }}
                     defaultValue={""}
                     onUpdateValue={handleCaIdChange}
                   />
                   <SearchComponent
-				    class="header-search"
+                    class="header-search"
+                    size="medium"
                     placeholder="请输入名称搜索"
-                    style={{ width: "240px" }}
                   />
                 </div>
               ),
@@ -85,10 +86,8 @@ export default defineComponent({
                 </div>
               ),
               footerLeft: () => (
-                <div class="mt-4 flex items-center gap-3">
-                  <NSelect value="delete" options={[{ label: '删除', value: 'delete' }]} style={{ width: '120px' }} disabled={checkedRowKeysRef.value.length === 0} size="small" />
-                  <NButton size="small" type="primary" disabled={checkedRowKeysRef.value.length === 0} onClick={handleBatchDelete}>批量操作</NButton>
-                  <span class="text-gray-500">已选中 {checkedRowKeysRef.value.length} 项</span>
+                <div class="mt-4">
+                  <ListBatchActions count={checkedRowKeysRef.value.length} onAction={handleBatchDelete} />
                 </div>
               ),
               footerRight: () => (

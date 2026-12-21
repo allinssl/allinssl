@@ -1,10 +1,11 @@
+import { useDiscreteTheme } from '@baota/naive-ui/theme'
 import { createDiscreteApi } from 'naive-ui'
 
 import type { Router, RouteLocationNormalized, NavigationGuardNext } from '@baota/router/each'
 import { useCreateRouterEach } from '@baota/router/each' // 全局路由守卫
 
 // 创建离散API
-const { loadingBar } = createDiscreteApi(['loadingBar'])
+const { loadingBar } = createDiscreteApi(['loadingBar'], { configProviderProps: useDiscreteTheme() })
 
 /**
  * @description 全局路由守卫

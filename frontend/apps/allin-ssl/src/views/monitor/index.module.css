@@ -1,0 +1,25 @@
+.hint { color: var(--n-text-color-disabled, inherit); }
+
+/* 保留浅色导入弹窗的原有 Tailwind 色值。 */
+.modal {
+	--import-line: theme('colors.gray.200');
+	--import-progress-text: theme('colors.gray.600');
+}
+.modal .success { color: theme('colors.green.500'); }
+
+:global(.defaultDark) .modal {
+	--import-line: var(--app-border);
+	--import-progress-text: var(--app-text-2);
+}
+
+:global(.defaultDark) .hint { color: var(--app-text-3); }
+:global(.defaultDark) .icon { color: var(--app-primary); }
+:global(.defaultDark) .success { color: var(--app-success); }
+:global(.defaultDark) .error { color: var(--app-error); }
+
+.progressText { color: var(--import-progress-text); }
+.track { background-color: var(--import-line); }
+.template {
+	border-color: var(--import-line);
+	background-color: var(--app-card);
+}

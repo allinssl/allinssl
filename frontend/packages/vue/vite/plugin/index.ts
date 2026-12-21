@@ -8,7 +8,7 @@ async function customTranslation() {
     targetLanguages: ["en", "zh"], // 目标语言
     outputDir: "src/locales", // 输出目录
     glmConfig: {
-      apiKey: "a160afdbea1644e68de5e5b014bea0f7.zZuSidvDSYOD7oJT", // 你的智谱 AI API 密钥
+      apiKey: '', // 你的智谱 AI API 密钥
       apiEndpoint: "https://open.bigmodel.cn/api/paas/v4/chat/completions", // 可选，API 端点
     },
   };

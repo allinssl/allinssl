@@ -1,0 +1,15 @@
+.controls {
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.8rem 1.2rem;
+}
+
+.controls > div {
+	min-width: 0;
+	max-width: 100%;
+}
+
+.controls > div:last-child {
+	margin-inline-start: auto;
+	justify-content: flex-end;
+}

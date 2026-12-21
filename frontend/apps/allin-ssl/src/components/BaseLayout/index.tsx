@@ -1,4 +1,5 @@
 import { defineComponent, type Slots } from 'vue'
+import styles from './index.module.css'
 /**
  * @description 基础组件
  * @example
@@ -33,7 +34,7 @@ export default defineComponent({
 					<div class="flex justify-between flex-wrap w-full">{slotHeader()}</div>
 				) : (
 					(slotHL || slotHR) && (
-						<div class="flex justify-between flex-wrap" style={{ rowGap: '0.8rem' }}>
+						<div class={['flex justify-between flex-wrap', styles.controls]} style={{ rowGap: '0.8rem' }}>
 							<div class="flex flex-shrink-0">{slotHL && slotHL()}</div>
 							<div class="flex flex-shrink-0">{slotHR && slotHR()}</div>
 						</div>
@@ -54,7 +55,7 @@ export default defineComponent({
 					<div class="flex justify-between w-full">{slotFooter()}</div>
 				) : (
 					(slotFL || slotFR) && (
-						<div class="flex justify-between">
+						<div class={['flex justify-between', styles.controls]}>
 							<div class="flex flex-shrink-0">{slotFL && slotFL()}</div>
 							<div class="flex flex-shrink-0">{slotFR && slotFR()}</div>
 						</div>

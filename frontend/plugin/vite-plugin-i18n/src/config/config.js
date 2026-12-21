@@ -4,8 +4,8 @@ export default {
 	logPath: './logs',
 	cachePath: './cache/translation_cache.json',
 	apiKey: {
-		zhipuAI: 'a160afdbea1644e68de5e5b014bea0f7.zZuSidvDSYOD7oJT',
-		qianwenAI: 'sk-1b4f64a523814e33a6221bfccc676be6',
+		zhipuAI: '',
+		qianwenAI: '',
 		api1: '',
 	},
 	languages: ['zhCN', 'zhTW', 'enUS', 'jaJP', 'koKR', 'ruRU', 'ptBR', 'frFR', 'esAR', 'arDZ'],

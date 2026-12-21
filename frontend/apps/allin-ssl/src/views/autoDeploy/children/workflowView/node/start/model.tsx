@@ -2,6 +2,7 @@ import { NFormItemGi, NGrid, NInputGroup, NInputGroupLabel, NInputNumber, NSelec
 import { useForm, useFormHooks, useModalHooks } from '@baota/naive-ui/hooks'
 import { $t } from '@locales/index'
 import { useStore } from '@components/FlowChart/useStore'
+import { getWeekOptions } from './schedule'
 import rules from './verify'
 
 import type { StartNodeConfig } from '@components/FlowChart/types'
@@ -11,7 +12,6 @@ import type { FormConfig } from '@baota/naive-ui/types/form'
 import type { VNode } from 'vue'
 import { useError } from '@baota/hooks/error'
 import { deepClone } from '@baota/utils/data'
-import { isUndefined } from '@baota/utils/type'
 
 export default defineComponent({
 	name: 'StartNodeDrawer',
@@ -28,13 +28,7 @@ export default defineComponent({
 		},
 	},
 	setup(props) {
-		const {
-      updateNodeConfig,
-      isRefreshNode,
-      flowData,
-      setStartNodeSavedByUser,
-      startNodeSavedByUser,
-    } = useStore();
+    const { updateNodeConfig, isRefreshNode } = useStore();
     // 弹窗辅助
     const { confirm } = useModalHooks();
     // 错误处理
@@ -52,18 +46,11 @@ export default defineComponent({
     ];
 
     // 星期选项
-    const weekOptions = [
-      { label: $t("t_1_1744942116527"), value: 1 },
-      { label: $t("t_2_1744942117890"), value: 2 },
-      { label: $t("t_3_1744942117885"), value: 3 },
-      { label: $t("t_4_1744942117738"), value: 4 },
-      { label: $t("t_5_1744942117167"), value: 5 },
-      { label: $t("t_6_1744942117815"), value: 6 },
-      { label: $t("t_7_1744942117862"), value: 0 },
-    ];
+    const weekOptions = getWeekOptions();
 
     // 定义默认值常量，避免重复
-    const DEFAULT_AUTO_SETTINGS: Record<string, StartNodeConfig> = {
+    type Cycle = NonNullable<StartNodeConfig["type"]>;
+    const DEFAULT_AUTO_SETTINGS: Record<Cycle, StartNodeConfig> = {
       day: { exec_type: "auto", type: "day", hour: 1, minute: 0 },
       week: { exec_type: "auto", type: "week", hour: 1, minute: 0, week: 1 },
       month: { exec_type: "auto", type: "month", hour: 1, minute: 0, month: 1 },
@@ -74,7 +61,8 @@ export default defineComponent({
       value: number,
       updateFn: (val: number) => void,
       max: number,
-      label: string
+      label: string,
+      min = 0
     ): VNode => (
       <NInputGroup>
         <NInputNumber
@@ -85,7 +73,8 @@ export default defineComponent({
             }
           }}
           max={max}
-          min={0}
+          min={min}
+          precision={0}
           showButton={false}
           class="w-full"
         />
@@ -111,12 +100,6 @@ export default defineComponent({
                     class="w-full"
                     options={cycleTypeOptions}
                     v-model:value={param.value.type}
-                    onUpdateValue={(val: "day" | "week" | "month") => {
-                      if (val) {
-                        param.value.type = val;
-                        updateParamValueByType(val);
-                      }
-                    }}
                   />
                 </NFormItemGi>
 
@@ -138,7 +121,8 @@ export default defineComponent({
                         param.value.month || 0,
                         (val: number) => (param.value.month = val),
                         31,
-                        $t("t_29_1744958838904")
+                        $t("t_29_1744958838904"),
+                        1
                       )
                     )}
                   </NFormItemGi>
@@ -193,37 +177,17 @@ export default defineComponent({
       rules,
     });
 
-    // 更新参数的函数
-    const updateParamValue = (updates: StartNodeConfig) => {
-      console.log(updates);
-      let newParams = { ...updates };
-      // if (newParams.exec_type === 'manual') {
-      // 小时随机 1-6
-      const randomHour = Math.floor(Math.random() * 4) + 1;
-      // 分钟每5分钟随机，0-55
-      const randomMinute = Math.floor(Math.random() * 12) * 5;
-      newParams = {
-        ...newParams,
-        hour: randomHour,
-        minute: randomMinute,
-      };
-      param.value = newParams;
-      // }
-    };
-
-    const updateParamValueByType = (type: "day" | "week" | "month") => {
-      updateParamValue(DEFAULT_AUTO_SETTINGS[type] as StartNodeConfig);
+    // 切换周期时保留时分，弹窗内的修改仅在确认后写入开始节点。
+    const updateCycle = (type: Cycle) => {
+      const { hour = 1, minute = 0 } = param.value;
+      param.value = { ...DEFAULT_AUTO_SETTINGS[type], hour, minute };
     };
 
     // 监听执行类型变化
     watch(
       () => param.value.exec_type,
       (newVal) => {
-        if (newVal === "auto") {
-          updateParamValue(DEFAULT_AUTO_SETTINGS.day as StartNodeConfig);
-        } else if (newVal === "manual") {
-          updateParamValue({ exec_type: "manual" });
-        }
+        if (newVal === "auto" && !param.value.type) updateCycle("day");
       }
     );
 
@@ -232,7 +196,7 @@ export default defineComponent({
       () => param.value.type,
       (newVal) => {
         if (newVal && param.value.exec_type === "auto") {
-          updateParamValue(DEFAULT_AUTO_SETTINGS[newVal] as StartNodeConfig);
+          updateCycle(newVal);
         }
       }
     );
@@ -243,18 +207,9 @@ export default defineComponent({
         await example.value?.validate();
         updateNodeConfig(props.node.id, data.value); // 更新节点配置
         isRefreshNode.value = props.node.id; // 刷新节点
-        setStartNodeSavedByUser(true);
         close();
       } catch (error) {
         handleError(error);
-      }
-    });
-
-    onMounted(() => {
-      console.log("开始节点初始化");
-      if (isUndefined(flowData.value.id) && !startNodeSavedByUser.value) {
-        updateParamValueByType("day");
-        updateNodeConfig(props.node.id, param.value); // 更新节点配置
       }
     });
 

@@ -19,17 +19,11 @@ import styles from "./index.module.css";
 
 // -------------------- 资源导入（顶层） --------------------
 // 状态图标（raw 内联，避免重复网络请求）
-import ExecSuccessIconLight from "@/assets/icons/svg/home/exec-success.svg?raw";
-import ExecErrorIconLight from "@/assets/icons/svg/home/exec-error.svg?raw";
-import ToExpireIconLight from "@/assets/icons/svg/home/to-expire.svg?raw";
-import ExpiredIconLight from "@/assets/icons/svg/home/expired.svg?raw";
-import AbnormalIconLight from "@/assets/icons/svg/home/abnormal.svg?raw";
-
-import ExecSuccessIconDark from "@/assets/icons/svg/home/exec-dark-success.svg?raw";
-import ExecErrorIconDark from "@/assets/icons/svg/home/exec-dark-error.svg?raw";
-import ToExpireIconDark from "@/assets/icons/svg/home/to-dark-expire.svg?raw";
-import ExpiredIconDark from "@/assets/icons/svg/home/expired-dark.svg?raw";
-import AbnormalIconDark from "@/assets/icons/svg/home/abnormal-dark.svg?raw";
+import ExecSuccessIcon from "@/assets/icons/svg/home/exec-success.svg?raw";
+import ExecErrorIcon from "@/assets/icons/svg/home/exec-error.svg?raw";
+import ToExpireIcon from "@/assets/icons/svg/home/to-expire.svg?raw";
+import ExpiredIcon from "@/assets/icons/svg/home/expired.svg?raw";
+import AbnormalIcon from "@/assets/icons/svg/home/abnormal.svg?raw";
 
 // 快捷入口图片
 import QuickEntry1Light from "@/assets/images/home-quick-entry1.png";
@@ -64,13 +58,13 @@ interface HomeControllerExposes {
   getWorkflowStateText: (state: number) => string;
   formatExecTime: (time: string) => string;
   createColumns: () => DataTableColumns<WorkflowHistoryItem>;
-  statusIcons: ComputedRef<{
+  statusIcons: {
     success: string;
     error: string;
     toExpire: string;
     expired: string;
     abnormal: string;
-  }>;
+  };
   quickEntryImgs: ComputedRef<readonly string[]>;
 }
 
@@ -88,23 +82,13 @@ export function useController(): HomeControllerExposes {
   const { isDark } = useTheme();
 
   // -------------------- 图标与图片资源（集中管理） --------------------
-  const LIGHT_STATUS_ICONS = {
-    success: ExecSuccessIconLight,
-    error: ExecErrorIconLight,
-    toExpire: ToExpireIconLight,
-    expired: ExpiredIconLight,
-    abnormal: AbnormalIconLight,
+  const statusIcons = {
+    success: ExecSuccessIcon,
+    error: ExecErrorIcon,
+    toExpire: ToExpireIcon,
+    expired: ExpiredIcon,
+    abnormal: AbnormalIcon,
   } as const;
-  const DARK_STATUS_ICONS: typeof LIGHT_STATUS_ICONS = {
-    success: ExecSuccessIconDark,
-    error: ExecErrorIconDark,
-    toExpire: ToExpireIconDark,
-    expired: ExpiredIconDark,
-    abnormal: AbnormalIconDark,
-  };
-  const statusIcons = computed(() =>
-    isDark.value ? DARK_STATUS_ICONS : LIGHT_STATUS_ICONS
-  );
 
   // 快捷入口图片（静态导入 + 浏览器缓存）
   const LIGHT_QUICK_ENTRY_IMAGES = [
@@ -154,7 +138,7 @@ export function useController(): HomeControllerExposes {
       case 1:
         return $t("t_8_1745227838023");
       case 0:
-        return $t("t_0_1747795605426");
+        return $t("t_0_1746519384035");
       case -1:
         return $t("t_9_1745227838305");
       default:
@@ -180,11 +164,11 @@ export function useController(): HomeControllerExposes {
   function createColumns(): DataTableColumns<WorkflowHistoryItem> {
     return [
       {
-        title: () => <span class="font-[600]">{$t("t_2_1745289353944")}</span>, // 名称
+        title: () => <span>{$t("t_2_1745289353944")}</span>, // 名称
         key: "name",
       },
       {
-        title: () => <span class="font-[600]">{$t("t_0_1746590054456")}</span>, // 状态
+        title: () => <span>{$t("t_0_1746590054456")}</span>, // 状态
         key: "state",
         render: (row: WorkflowHistoryItem) => {
           const stateType = getWorkflowStateType(row.state);
@@ -202,7 +186,7 @@ export function useController(): HomeControllerExposes {
         },
       },
       {
-        title: () => <span class="font-[600]">{$t("t_1_1746590060448")}</span>, // 模式
+        title: () => <span>{$t("t_1_1746590060448")}</span>, // 模式
         key: "mode",
         render: (row: WorkflowHistoryItem) => {
           return (
@@ -213,8 +197,9 @@ export function useController(): HomeControllerExposes {
         },
       },
       {
-        title: () => <span class="font-[600]">{$t("t_4_1745227838558")}</span>, // 执行时间
+        title: () => <span>{$t("t_4_1745227838558")}</span>, // 执行时间
         key: "exec_time",
+        width: 180,
         render: (row: WorkflowHistoryItem) => (
           <span class={styles.tableText}>{formatExecTime(row.exec_time)}</span>
         ),

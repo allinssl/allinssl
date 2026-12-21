@@ -1,14 +1,15 @@
-import { computed, defineComponent } from 'vue'
+import { defineComponent, watchEffect } from 'vue'
 import { NConfigProvider, NDialogProvider, NMessageProvider, NModalProvider, NNotificationProvider, zhCN, dateZhCN } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
-import { useTheme } from '@baota/naive-ui/theme'
+import { useTheme, setProjectThemes } from '@baota/naive-ui/theme'
 import { useNaiveI18nSync } from '@baota/naive-ui/i18n'
-import { allinSslDarkThemeOverrides, allinSslLightThemeOverrides } from '@config/theme'
+import { allinSslGoldThemeOverrides, allinSslLightThemeOverrides, appOnPrimary } from '@config/theme'
 
-/**
- * AllinSSL 自定义主题提供者
- * 在 CustomProvider 基础上添加项目特定的主题覆盖
- */
+setProjectThemes({
+	defaultLight: allinSslLightThemeOverrides,
+	defaultDark: allinSslGoldThemeOverrides,
+})
+
 export default defineComponent({
 	name: 'AllinSslThemeProvider',
 	setup(_, { slots }) {
@@ -16,39 +17,35 @@ export default defineComponent({
 		const { naiveLocale, naiveDateLocale } = useNaiveI18nSync(locale)
 		const { theme, themeOverrides, isDark } = useTheme()
 
-		// 合并主题配置：base theme + 项目特定主题
-		const mergedThemeOverrides = computed(() => {
-			const baseOverrides = themeOverrides.value || {}
-			const projectOverrides = isDark.value ? allinSslDarkThemeOverrides : allinSslLightThemeOverrides
-
-			// 深度合并配置
-			return {
-				...baseOverrides,
-				...projectOverrides,
-				// 特殊处理 common，因为它包含多个属性
-				common: {
-					...baseOverrides.common,
-					...projectOverrides.common,
-				},
-				Card: {
-					...baseOverrides.Card,
-					...projectOverrides.Card,
-				},
-				Layout: {
-					...baseOverrides.Layout,
-					...projectOverrides.Layout,
-				},
-				Button: {
-					...baseOverrides.Button,
-					...projectOverrides.Button,
-				},
+		// 挂到根节点，让传送到 body 的表单和弹窗也能使用同一组颜色。
+		watchEffect(() => {
+			const colors = { ...theme.value.common, ...themeOverrides.value.common }
+			const palette = {
+				primary: colors.primaryColor,
+				'on-primary': isDark.value ? appOnPrimary.defaultDark : appOnPrimary.defaultLight,
+				bg: colors.bodyColor,
+				card: colors.cardColor,
+				surface: colors.actionColor,
+				hover: colors.hoverColor,
+				border: colors.borderColor,
+				divider: colors.dividerColor,
+				'text-1': colors.textColor1,
+				'text-2': colors.textColor2,
+				'text-3': colors.textColor3,
+				success: colors.successColor,
+				warning: colors.warningColor,
+				error: colors.errorColor,
+				info: colors.infoColor,
+			}
+			for (const [name, value] of Object.entries(palette)) {
+				document.documentElement.style.setProperty('--app-' + name, value)
 			}
 		})
 
 		return () => (
 			<NConfigProvider
 				theme={theme.value}
-				theme-overrides={mergedThemeOverrides.value}
+				theme-overrides={themeOverrides.value}
 				locale={naiveLocale.value || zhCN}
 				date-locale={naiveDateLocale.value || dateZhCN}
 			>

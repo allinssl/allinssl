@@ -20,7 +20,7 @@ import {
 
 import SvgIcon from '@components/svgIcon'
 import DnsProviderSelect from '@/components/dnsProviderSelect'
-import SearchOutlined from '@vicons/antd/es/SearchOutlined'
+import { ListSearch } from '@components/ListControls'
 
 import type { DeployNodeConfig, DeployNodeInputsConfig } from '@components/flowChart/types'
 import type { DnsProviderType } from '@/components/dnsProviderSelect/types'
@@ -118,6 +118,7 @@ export default defineComponent({
 		const currentTab = ref(DeployCategories.ALL)
 		// 搜索关键字
 		const searchKeyword = ref('')
+		const setSearchKeyword = (value: string) => { searchKeyword.value = value }
 		// 是否已初始化（用于区分初始化和重新选择类型）
 		const isInitialized = ref(false)
 
@@ -349,7 +350,7 @@ export default defineComponent({
 													<NTooltip
 														v-slots={{
 															trigger: () => (
-																<span class="inline-flex ml-2 -mt-1 cursor-pointer text-base rounded-full w-[14px] h-[14px] justify-center items-center  text-orange-600 border border-orange-600">
+																<span class={styles.paramHint}>
 																	?
 															</span>
 														),
@@ -418,7 +419,7 @@ export default defineComponent({
 														<NTooltip
 															v-slots={{
 																trigger: () => (
-																	<span class="inline-flex ml-2 -mt-1 cursor-pointer text-base rounded-full w-[14px] h-[14px] justify-center items-center  text-orange-600 border border-orange-600">
+																	<span class={styles.paramHint}>
 																		?
 																</span>
 															),
@@ -851,20 +852,12 @@ export default defineComponent({
 						</div>
 						<div class={styles.rightPanel}>
 							<div class={styles.searchBar}>
-								<NInput
+								<ListSearch
 									value={searchKeyword.value}
-									onUpdateValue={(val) => (searchKeyword.value = val)}
+									onUpdateValue={setSearchKeyword}
+									onSearch={setSearchKeyword}
 									placeholder={$t('t_14_1747280811231')}
-									clearable
-								>
-									{{
-										suffix: () => (
-											<div class="flex items-center">
-												<SearchOutlined class="text-[var(--text-color-3)] w-[1.6rem] cursor-pointer font-bold" />
-											</div>
-										),
-									}}
-								</NInput>
+								/>
 							</div>
 							<NDivider class="!my-[1rem]" />
 							<div class={styles.cardContainer}>
@@ -908,7 +901,7 @@ export default defineComponent({
 							trigger: () => (
 								<NButton
 									type={next.value ? 'primary' : 'default'}
-									class={`${styles.footerButton} ${next.value ? 'gradient-primary-btn' : 'gradient-default-btn'}`}
+									class={styles.footerButton}
 									disabled={!param.value.provider}
 									onClick={next.value ? nextStep : prevStep}
 								>
@@ -920,7 +913,7 @@ export default defineComponent({
 						{next.value ? $t('t_4_1745765868807') : null}
 					</NTooltip>
 					{!next.value && (
-						<NButton class="gradient-primary-btn" type="primary" onClick={submit}>
+						<NButton type="primary" onClick={submit}>
 							{$t('t_1_1745738963744')}
 						</NButton>
 					)}

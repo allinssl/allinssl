@@ -127,7 +127,7 @@ export default defineComponent<CAProviderSelectProps>({
 								header: () => {
 									return (
 										<div
-											class="flex items-center cursor-pointer hover:text-[#333] hover:bg-[#eee]"
+											class="flex items-center cursor-pointer"
 											onClick={() => goToAddCAProvider('addCAForm')}
 										>
 											{$t('t_1_1748052860539')}

@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/joho/godotenv"
+	"golang.org/x/mod/semver"
 )
 
 type Setting struct {
@@ -198,7 +199,7 @@ func Restart() {
 }
 
 func GetVersion() (map[string]string, error) {
-	version := "v1.1.4"
+	version := "v1.1.5"
 	update := "0"
 	newVersionObj, err := http.Get("https://allinssl.bt.cn/version.json")
 	if err != nil {
@@ -218,7 +219,7 @@ func GetVersion() (map[string]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse version data: %v", err)
 	}
-	if version != newVersionData["version"] {
+	if semver.Compare(newVersionData["version"], version) > 0 {
 		update = "1"
 	}
 	newVersionData["new_version"] = newVersionData["version"]

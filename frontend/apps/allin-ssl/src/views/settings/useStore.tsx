@@ -1,5 +1,6 @@
 import { useError } from '@baota/hooks/error'
 import { $t } from '@locales/index'
+import { settingsSections } from './sections'
 import {
 	getSystemSetting,
 	saveSystemSetting,
@@ -36,11 +37,7 @@ export const useSettingsStore = defineStore('settings-store', () => {
 	const activeTab = ref<'general' | 'notification' | 'about'>('general')
 
 	// 标签页选项
-	const tabOptions = ref([
-		{ key: 'general', title: '常用设置', icon: 'SettingOutlined' },
-		{ key: 'notification', title: '告警通知', icon: 'BellOutlined' },
-		{ key: 'about', title: '关于我们', icon: 'InfoCircleOutlined' },
-	])
+	const tabOptions = ref(settingsSections.map(section => ({ ...section })))
 
 	const generalSettings = ref<SystemSetting>({
 		timeout: 30,

@@ -1,12 +1,11 @@
-import { NButton, NFlex, NTag, type DataTableColumns } from 'naive-ui';
+import { NButton, NEllipsis, NFlex, NTag, type DataTableColumns } from 'naive-ui';
 import {
-	useTable,
-	useSearch,
 	useMessage,
 	useDialog,
 	useModal,
 	useLoadingMask,
 } from '@baota/naive-ui/hooks';
+import { useListSearch, useListTable } from '@components/ListControls';
 import { useError } from "@baota/hooks/error";
 import { useStore } from './useStore';
 import type { PrivateCaItem } from './types';
@@ -64,8 +63,10 @@ export const useController = () => {
 			width: 250,
 			render: (row: PrivateCaItem) => (
 				<div class="flex flex-col">
-					<div>{row.name}</div>
-					<div class="text-xl text-[#969696]">{row.distinguishedName}</div>
+					<div><NEllipsis>{row.name}</NEllipsis></div>
+					<div class="text-xl text-[#969696]">
+						<NEllipsis>{row.distinguishedName}</NEllipsis>
+					</div>
 				</div>
 			),
 		},
@@ -182,7 +183,7 @@ export const useController = () => {
 	];
 
 	// 表格实例
-	const { TableComponent, PageComponent, loading, param, data, fetch } = useTable<PrivateCaItem, GetCaListParams>({
+	const { TableComponent, PageComponent, loading, param, data, fetch } = useListTable<PrivateCaItem, GetCaListParams>({
 		config: createColumns(),
 		request: async (params: GetCaListParams): Promise<any> => {
 			const { fetch: getCaListFetch, data } = getCaList(params);
@@ -237,7 +238,7 @@ export const useController = () => {
 	});
 
 	// 搜索组件
-	const { SearchComponent } = useSearch({
+	const { SearchComponent } = useListSearch({
 		onSearch: async (keyword: string) => {
 			param.value.search = keyword;
 		},

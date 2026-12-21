@@ -7,26 +7,12 @@
   &.default { color: var(--n-text-color3); } /* 使用 Naive UI 较浅的文本颜色 */
 }
 
-/* 卡片悬停效果 */
-.cardHover {
-  transition: all 0.3s ease;
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--n-box-shadow2); /* 使用 Naive UI 阴影变量 */
-  }
-}
-
 /* 快捷入口卡片基础样式 */
 .quickEntryCard {
   height: 100%;
-  transition: all 0.3s ease;
   border-radius: 1rem; /* 圆角 */
   background-color: transparent;
   overflow: hidden;
-}
-
-.quickEntryCard:hover {
-  transform: translateY(-4px); /* 悬停时上移效果更明显 */
 }
 
 .quickEntryImage {
@@ -37,61 +23,8 @@
 .quickEntryCardContent {
   padding: 24px;
   flex: 1;
-  background-color: var(--n-body-color);
   width: 100%;
-  padding: 24px;
 }
-/* 工作流快捷入口特定样式 */
-.workflow {
-  background: var(--color-workflow-bg); /* 使用 variable.css 中定义的变量 */
-}
-
-.workflow .iconWrapper {
-  background: var(--color-workflow-icon-wrapper-bg); /* 使用 variable.css 中定义的变量 */
-  color: var(--n-success-color); /* 使用 Naive UI 主题色 */
-}
-
-.workflow .title {
-  color: var(--n-success-color); /* 使用 Naive UI 主题色 */
-}
-
-/* 证书快捷入口特定样式 */
-.cert {
-  background: var(--color-cert-bg); /* 使用 variable.css 中定义的变量 */
-}
-
-.cert .iconWrapper {
-  background: var(--color-cert-icon-wrapper-bg); /* 使用 variable.css 中定义的变量 */
-  color: var(--n-warning-color); /* 使用 Naive UI 主题色 */
-}
-
-.cert .title {
-  color: var(--n-warning-color); /* 使用 Naive UI 主题色 */
-}
-
-/* 监控快捷入口特定样式 */
-.monitor {
-  background: var(--color-monitor-bg); /* 使用 variable.css 中定义的变量 */
-}
-
-.monitor .iconWrapper {
-  background: var(--color-monitor-icon-wrapper-bg); /* 使用 variable.css 中定义的变量 */
-  color: var(--color-monitor-text); /* 使用 variable.css 中定义的变量 */
-}
-
-.monitor .title {
-  color: var(--color-monitor-text); /* 使用 variable.css 中定义的变量 */
-}
-
-/* 图标包装器通用样式 */
-.iconWrapper {
-  border-radius: 50%; /* 圆形 */
-  padding: 1rem; /* 内边距 */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 /* 快捷入口卡片内标题样式 */
 .title {
   font-size: 2rem;
@@ -119,53 +52,99 @@
   line-height: 21px;
 }
 
-/* 概览卡片中的图标区域样式 */
-.workflowIcon,
-.certIcon,
-.monitorIcon {
-  /* 若有特定于这些图标容器的样式，可在此定义 */
-  /* 例如：padding: 0.5rem; background-color: #f0f0f0; border-radius: 8px; */
-}
-
-/* Utility classes for background colors from index.tsx */
-.bgUtilSuccess {
-  background-color: var(--n-success-color); }
-
-.bgUtilError {
-  background-color: var(--n-error-color); 
-}
-
-.bgUtilWarning {
-  background-color: var(--n-warning-color); 
-}
-
 .bgUtilDecorative {
   background-color: var(--n-primary-color); /* 修改：使用 Naive UI 标准变量 (假设 primaryColor 是期望的装饰色) */
 }
 
-.borderColor {
-  border-color: #E5E7EB;
+.home {
+  font-family: var(--n-font-family);
+  font-weight: var(--n-font-weight);
+  color: var(--n-text-color-2);
+
+  .tableTitle, .title {
+    font-size: var(--n-font-size-huge);
+    font-weight: var(--n-font-weight-strong);
+    color: var(--n-text-color-1);
+  }
+
+  .title {
+    line-height: 32px;
+  }
+
+  .tableText {
+    font-size: var(--n-font-size);
+  }
+
+  .tableSubtitle {
+    font-size: var(--n-font-size-mini);
+  }
+
+  .tableSubtitle, .quickEntryCardContent .tableText, :global(.n-empty__description) {
+    color: var(--n-text-color-3);
+  }
+
+  .gradientNumber, .tableText :global(.number) {
+    color: var(--n-text-color-1);
+    font-weight: var(--n-font-weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .borderColor {
+    border-color: var(--n-divider-color);
+  }
+
+  .borderColor, .tableText :global(.number), th span, td .tableText {
+    white-space: nowrap;
+  }
+
+  td:first-child {
+    overflow-wrap: anywhere;
+  }
+
+  .viewAll {
+    font-weight: var(--n-font-weight-strong);
+  }
+
+  .quickEntryCardContent {
+    background-color: var(--n-card-color);
+  }
+
+  .successIcon { color: var(--n-success-color); }
+  .warningIcon { color: var(--n-warning-color); }
+  .errorIcon { color: var(--n-error-color); }
+
+  .overview {
+    path[fill] { fill: currentColor; }
+    [stroke] { stroke: currentColor; }
+  }
+
+  .overview > div {
+    container-type: inline-size;
+  }
 }
 
-:global(.defaultDark) {
-	.quickEntryImageWrapper {
-		background-color: #1c1c1c;
-		padding: 4px;
-		img {
-			border-top-left-radius: 1rem;
-			border-top-right-radius: 1rem;
-		}
-	}
-	.gradientNumber {
-    color: #f4d1b4;
-	}
-	.tableSubtitle {
-		color: #796051;
-	}
-	.borderColor {
-		border-color: #2d2d2d;
-	}
-  .quickEntryCardContent {
-		background-color: #1c1c1c;
+/* 侧栏折叠会改变可用宽度，只对放不下原始间距的概览卡片收紧留白。 */
+@container (max-width: 325px) {
+  .home .overview :global(.n-card-content) {
+    padding-inline: 16px !important;
   }
+
+  .home .borderColor {
+    padding-right: 16px;
+    margin-right: 16px;
+  }
+}
+
+@container (max-width: 235px) {
+  .home .overview :global(.n-card-content) {
+    padding-inline: 8px !important;
+  }
+
+  .home .borderColor {
+    padding-right: 8px;
+    margin-right: 8px;
+  }
+
+  .home .overview :global(.n-icon) { margin-right: 4px; }
+  .home .tableText :global(.number) { margin-left: 4px; }
 }

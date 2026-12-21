@@ -1,4 +1,4 @@
-import { defineComponent, computed } from "vue";
+import { defineComponent } from "vue";
 import {
   NCard,
   NSpin,
@@ -10,7 +10,8 @@ import {
 } from "naive-ui";
 import { CloudMonitoring, Flow, ArrowRight } from "@vicons/carbon";
 import { Certificate20Regular } from "@vicons/fluent";
-import { useThemeCssVar, useTheme } from "@baota/naive-ui/theme";
+import { useThemeCssVar } from "@baota/naive-ui/theme";
+import { listTableLayout } from "@components/ListControls";
 
 // Absolute Internal Imports - Utilities
 import { $t } from "@locales/index";
@@ -45,26 +46,25 @@ export default defineComponent({
     } = useController();
     const columns = createColumns();
 
-    // 获取主题状态
-    const { isDark } = useTheme();
-    // useThemeCssVar 会将这些 camelCase 变量名转换为 kebab-case CSS 变量 (e.g., successColor -> --n-success-color)
-    // 并将它们应用到绑定 style 的元素上。
     const cssVars = useThemeCssVar([
       "successColor",
       "errorColor",
       "warningColor",
       "primaryColor",
+      "fontFamily", "fontWeight", "fontWeightStrong",
+      "fontSize", "fontSizeMini", "fontSizeHuge",
+      "textColor1", "textColor2", "textColor3", "dividerColor", "cardColor",
     ]);
 
     return () => (
       <div
-        class="w-full p-[24px] mx-auto max-w-[1600px] "
+        class={["w-full p-[24px] mx-auto max-w-[1600px]", styles.home]}
         style={cssVars.value}
       >
         <NSpin show={loading.value}>
           <div class="flex flex-col h-full gap-[24px]">
             {/* 概览模块 */}
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-[24px]">
+            <div class={["grid grid-cols-1 md:grid-cols-3 gap-[24px]", styles.overview]}>
               {/* 自动化工作流概览卡片 */}
               <div
                 onClick={() => pushToWorkflow()}
@@ -74,9 +74,8 @@ export default defineComponent({
                   class={`absolute right-0 top-0 w-24 h-24 rounded-full opacity-70 -z-10 ${styles.bgUtilDecorative}`}
                 ></div>
                 <NCard
-                  class="transition-all duration-300 rounded-[1.2rem]"
-                  hoverable={true}
-                  bordered={false}
+                  class="rounded-[1.2rem]"
+                  bordered
                   content-class="!p-[24px] !pl-[45px]"
                 >
                   <div class="flex items-center justify-center">
@@ -101,8 +100,8 @@ export default defineComponent({
                           <div class="flex items-center space-x-1">
                             <NIcon size="22" class="mr-4 flex">
                               <span
-                                class="inline-flex"
-                                innerHTML={statusIcons.value.success}
+                                class={["inline-flex", styles.successIcon]}
+                                innerHTML={statusIcons.success}
                               />
                             </NIcon>
                             <div class={`${styles.tableText} flex`}>
@@ -117,8 +116,8 @@ export default defineComponent({
                           <div class="flex items-center space-x-1 mt-4">
                             <NIcon size="22" class="mr-4 flex">
                               <span
-                                class="inline-flex"
-                                innerHTML={statusIcons.value.error}
+                                class={["inline-flex", styles.errorIcon]}
+                                innerHTML={statusIcons.error}
                               />
                             </NIcon>
                             <div class={`${styles.tableText} flex`}>
@@ -146,9 +145,8 @@ export default defineComponent({
                   class={`absolute right-0 top-0 w-24 h-24 rounded-full opacity-70 -z-10 ${styles.bgUtilDecorative}`}
                 ></div>
                 <NCard
-                  class="transition-all duration-300 rounded-[1.2rem]"
-                  hoverable={true}
-                  bordered={false}
+                  class="rounded-[1.2rem]"
+                  bordered
                   content-class="!p-[24px] !pl-[45px]"
                 >
                   <div class="flex items-center justify-center">
@@ -173,8 +171,8 @@ export default defineComponent({
                           <div class="flex items-center space-x-1">
                             <NIcon size="22" class="mr-4 flex">
                               <span
-                                class="inline-flex"
-                                innerHTML={statusIcons.value.toExpire}
+                                class={["inline-flex", styles.warningIcon]}
+                                innerHTML={statusIcons.toExpire}
                               />
                             </NIcon>
                             <div class={`${styles.tableText} flex`}>
@@ -189,8 +187,8 @@ export default defineComponent({
                           <div class="flex items-center space-x-1 mt-4">
                             <NIcon size="22" class="mr-4 flex">
                               <span
-                                class="inline-flex"
-                                innerHTML={statusIcons.value.expired}
+                                class={["inline-flex", styles.errorIcon]}
+                                innerHTML={statusIcons.expired}
                               />
                             </NIcon>
                             <div class={`${styles.tableText} flex`}>
@@ -218,9 +216,8 @@ export default defineComponent({
                   class={`absolute right-0 top-0 w-24 h-24 rounded-full opacity-70 -z-10 ${styles.bgUtilDecorative}`}
                 ></div>
                 <NCard
-                  class="transition-all duration-300 rounded-[1.2rem]"
-                  hoverable={true}
-                  bordered={false}
+                  class="rounded-[1.2rem]"
+                  bordered
                   content-class="!p-[24px] !pl-[45px]"
                 >
                   <div class="flex items-center justify-center">
@@ -245,8 +242,8 @@ export default defineComponent({
                           <div class="flex items-center space-x-1">
                             <NIcon size="22" class="mr-4 flex">
                               <span
-                                class="inline-flex"
-                                innerHTML={statusIcons.value.abnormal}
+                                class={["inline-flex", styles.errorIcon]}
+                                innerHTML={statusIcons.abnormal}
                               />
                             </NIcon>
                             <div class={`${styles.tableText} flex`}>
@@ -268,9 +265,8 @@ export default defineComponent({
 
             {/* 工作流执行列表 */}
             <NCard
-              class="rounded-[1rem] transition-all duration-300"
-              hoverable={true}
-              bordered={false}
+              class="rounded-[1rem]"
+              bordered
               content-class="!p-[24px]"
             >
               <div class="flex justify-between items-center mb-6">
@@ -279,22 +275,22 @@ export default defineComponent({
                   text
                   type="primary"
                   onClick={() => pushToWorkflow()}
-                  class={`font-bold`}
+                  class={styles.viewAll}
                 >
                   {$t("t_9_1746773348221")}
                 </NButton>
               </div>
               {overviewData.value.workflow_history.length > 0 ? (
                 <NDataTable
-                  columns={columns}
+                  {...listTableLayout(columns, { minimumWidth: 600 })}
                   data={overviewData.value.workflow_history}
                   bordered={false}
                   size="medium"
-                  singleLine={false}
+                  singleLine
                   rowClassName={() => "border-none"}
                   class="border-none"
                   style={{
-                    "--n-border-color": "transparent",
+                    "--n-border-color": "var(--n-divider-color)",
                     "--n-border-radius": "0",
                   }}
                 />
@@ -311,9 +307,8 @@ export default defineComponent({
                 class="cursor-pointer"
               >
                 <NCard
-                  class={`${styles.quickEntryCard} transition-all duration-300`}
-                  hoverable={true}
-                  bordered={false}
+                  class={styles.quickEntryCard}
+                  bordered
                   content-class="!p-0"
                 >
                   <div class="flex flex-col items-center">
@@ -321,6 +316,7 @@ export default defineComponent({
                       <NImage
                         class={styles.quickEntryImage}
                         src={quickEntryImgs.value[0]}
+                        previewDisabled
                       />
                     </div>
                     <div class={styles.quickEntryCardContent}>
@@ -340,9 +336,8 @@ export default defineComponent({
               {/* 申请证书入口 */}
               <div onClick={() => pushToCert()} class="cursor-pointer">
                 <NCard
-                  class={`${styles.quickEntryCard} transition-all duration-300 rounded-[0.8rem]`}
-                  hoverable={true}
-                  bordered={false}
+                  class={`${styles.quickEntryCard} rounded-[0.8rem]`}
+                  bordered
                   content-class="!p-0"
                 >
                   <div class="flex flex-col items-center">
@@ -350,6 +345,7 @@ export default defineComponent({
                       <NImage
                         class={styles.quickEntryImage}
                         src={quickEntryImgs.value[1]}
+                        previewDisabled
                       />
                     </div>
                     <div class={styles.quickEntryCardContent}>
@@ -372,9 +368,8 @@ export default defineComponent({
                 class="cursor-pointer"
               >
                 <NCard
-                  class={`${styles.quickEntryCard} transition-all duration-300 rounded-[0.8rem]`}
-                  hoverable={true}
-                  bordered={false}
+                  class={`${styles.quickEntryCard} rounded-[0.8rem]`}
+                  bordered
                   content-class="!p-0"
                 >
                   <div class="flex flex-col items-center">
@@ -382,6 +377,7 @@ export default defineComponent({
                       <NImage
                         class={styles.quickEntryImage}
                         src={quickEntryImgs.value[2]}
+                        previewDisabled
                       />
                     </div>
                     <div class={styles.quickEntryCardContent}>

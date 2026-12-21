@@ -16,7 +16,7 @@
   width: 0.2rem;
   height: 100%;
   margin-left: -0.1rem;
-  background-color: #cacaca;
+  background-color: var(--n-icon-color);
 }
 
 .addBtn {
@@ -24,30 +24,20 @@
   left: 50%;
   top: 50%;
   margin-left: -1.2rem;
-	margin-top: -1.2rem;
+  margin-top: -1.2rem;
   display: flex;
   justify-content: center;
   align-items: center;
   width: 2.4rem;
   height: 2.4rem;
   border-radius: 4rem;
-  background-color: #1c84c6;
-  box-shadow: 0.5rem 0.5rem 1rem 0.2rem rgba(0, 0, 0, 0.2);
-  transition-property: width, height;
-  transition-duration: 0.1s;
-	display: flex;
-	justify-content: center;
-	align-items: center;
+  background-color: var(--n-primary-color);
+  box-shadow: var(--n-box-shadow-1);
 }
-
-/* .addBtn:hover {
-  width: 3.5rem;
-  height: 3.5rem;
-} */
 
 .addBtnIcon {
   font-weight: bold;
-  color: #FFFFFF;
+  color: var(--app-on-primary);
   cursor: pointer;
 }
 
@@ -55,14 +45,14 @@
   position: absolute;
   z-index: 9999999999999999;
   top: -.8rem;
- 	min-width: 160px;
+  min-width: 160px;
   padding: 4px;
-	list-style-type: none;
-	background-color: #ffffff;
-	background-clip: padding-box;
-	border-radius: 8px;
-	outline: none;
-	box-shadow: 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+  list-style-type: none;
+  background-color: var(--n-card-color);
+  background-clip: padding-box;
+  border-radius: 8px;
+  outline: none;
+  box-shadow: var(--n-box-shadow-1);
 }
 
 .addSelectBox::before {
@@ -75,38 +65,36 @@
 }
 
 .addSelectItem {
-	margin: 0;
-	width: 100%;
-	padding: 5px 12px;
-	color: rgba(0, 0, 0, 0.88);
-	font-weight: normal;
-	font-size: 14px;
-	line-height: 1.5714285714285714;
-	cursor: pointer;
-	transition: all 0.2s;
-	border-radius: 4px;
-	display: flex;
-	align-items: center;
+  margin: 0;
+  width: 100%;
+  padding: 5px 12px;
+  color: var(--n-text-color-2);
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 1.5714285714285714;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
 }
 
 .addSelectItem:hover {
-	background-color: #1e83e9 !important;
-	color: #FFFFFF !important;
+  background-color: var(--n-hover-color);
 }
 
 .addSelectItemIcon {
   width: 1.2rem;
   height: 1.2rem;
-	margin-right: 1rem;
+  margin-right: 1rem;
 }
 
 .addSelectItemTitle {
   font-size: 1.4rem;
 }
 
-.addSelected {
-  background-color: #1e83e9 !important;
-  color: #FFFFFF !important;
+.addSelectItem.addSelected {
+  background-color: var(--n-primary-color);
+  color: var(--app-on-primary);
 }
 
 .addLeft {
@@ -115,7 +103,7 @@
 
 .addLeft::before {
   right: -2rem;
-  border-color: transparent transparent transparent #FFFFFF;
+  border-color: transparent transparent transparent var(--n-card-color);
 }
 
 .addRight {
@@ -124,28 +112,5 @@
 
 .addRight::before {
   left: -2rem;
-  border-color: transparent #FFFFFF transparent transparent;
-} 
-
-:global(.defaultDark) {
-	.add::before {
-		background-color: #f4d1b4;
-	}
-	.addBtn {
-		background-color: transparent;
-    background-color: #f4d1b4;
-		margin-top: -1.2rem;
-	}
-	.addSelectBox {
-		background-color: #1c1c1c;
-		.addSelectItem{
-			color: #fff;
-			&:hover {
-				background-color: #0f0f0f !important;
-			}
-		}
-		&::before {
-			border-color: transparent #1c1c1c transparent transparent;
-		}
-	}
+  border-color: transparent var(--n-card-color) transparent transparent;
 }

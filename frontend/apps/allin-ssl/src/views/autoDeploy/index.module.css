@@ -1,0 +1,49 @@
+.surface {
+	--deploy-selected-color: color-mix(in srgb, var(--app-primary) 6%, var(--app-card));
+	font-family: var(--n-font-family);
+	font-weight: var(--n-font-weight);
+	color: var(--n-text-color-2);
+
+	:global(.n-data-table .n-tag) {
+		font-weight: var(--n-font-weight-strong);
+	}
+
+	td.name {
+		font-weight: var(--n-font-weight-strong);
+		color: var(--n-text-color-1);
+	}
+
+	/* 给六个字的状态表头留出一行空间，列宽和左侧对齐点不变。 */
+	th.status {
+		padding-inline-end: 3px;
+	}
+
+	td.time, td.schedule, :global(.n-pagination) {
+		font-variant-numeric: tabular-nums;
+	}
+
+	td.time, :global(.n-empty__description), :global(.n-empty__icon), :global(.deploy-ca-placeholder) {
+		color: var(--n-text-color-3);
+	}
+
+	:global(.n-empty__description .n-button) {
+		font-size: var(--n-font-size);
+	}
+
+	/* 只设置勾选行的常态底色，让表格自行处理悬停和固定列。 */
+	:global(.n-data-table-tr:has(.n-data-table-td--selection .n-checkbox--checked)) {
+		--n-merged-td-color: var(--deploy-selected-color);
+	}
+
+	:global(.n-card-header__main) {
+		font-size: var(--n-font-size-huge);
+		font-weight: var(--n-font-weight-strong);
+		line-height: calc(var(--n-title-font-size) * 1.6);
+	}
+
+	:global(.n-log) {
+		line-height: 1.5 !important;
+		border-color: var(--n-divider-color) !important;
+	}
+
+}

@@ -2,6 +2,8 @@ import { NCard, NButton, NList, NListItem, NTag, NSpace, NGrid, NGridItem, NSwit
 import { WarningFilled, BellFilled } from "@vicons/antd";
 import { useController } from '@settings/useController'
 import { useStore } from '@settings/useStore'
+import { settingsTabKey } from '../sections'
+import { inject } from 'vue'
 import SvgIcon from '@components/SvgIcon'
 import { $t } from '@locales/index'
 import styles from './index.module.css'
@@ -18,6 +20,7 @@ export default defineComponent({
 		},
 	},
 	setup(props) {
+		const activeTab = inject(settingsTabKey)
 		const { notifyChannels, channelTypes } = useStore()
 		const {
 			openAddEmailChannelModal,
@@ -125,16 +128,17 @@ export default defineComponent({
 		return () => (
 			<div class="notification-settings">
 				<div class="mb-4 px-[2rem] py-[2.4rem] bg-[var(--content-bg-base)] rounded-[6px]">
-					<div class="flex items-center mb-6 setting-title">
+					{!activeTab?.value && <div class="flex items-center mb-6 setting-title">
 						<NIcon size="24">
 							<WarningFilled />
 						</NIcon>
 						<h2 class="ml-2 text-[1.8rem] font-semibold">{props.title}</h2>
-					</div>
-					<NGrid cols="2 s:1 m:2" xGap={16} yGap={16}>
+					</div>}
+					<NGrid cols={activeTab?.value ? '1 760:2' : '2 s:1 m:2'} xGap={16} yGap={16}>
 						{channelConfigs.map((item) => (
 							<NGridItem key={item.type}>
-								<div class="flex justify-between items-center p-8 bg-[var(--setting-input-bg2)] rounded-md hover:shadow-sm transition-shadow">
+								<div class={['flex justify-between items-center p-8 bg-[var(--setting-input-bg2)] rounded-md',
+									activeTab?.value && 'flex-wrap gap-4 max-sm:flex-col max-sm:items-start']}>
 									<div class="flex items-center">
 										<SvgIcon icon={`notify-${item.type}`} size="4rem" />
 										<div class="ml-4">
@@ -169,7 +173,7 @@ export default defineComponent({
 							<NList show-divider={false} class="flex flex-col gap-6">
 								{notifyChannels.value.map((item) => (
 									<NListItem key={item.id}>
-										<div class=" items-center justify-between p-2 grid grid-cols-12">
+										<div class={['items-center justify-between p-2', activeTab?.value ? 'flex flex-wrap gap-4 lg:grid lg:grid-cols-12' : 'grid grid-cols-12']}>
 											<div class="flex items-center col-span-6">
 												<SvgIcon icon={`notify-${item.type}`} size="3rem" />
 												<div class="font-medium mx-[1rem]">{item.name}</div>

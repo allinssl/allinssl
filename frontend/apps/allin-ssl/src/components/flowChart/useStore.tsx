@@ -42,7 +42,6 @@ export const useFlowStore = defineStore('flow-store', () => {
   const addNodeSelectPostion = ref<number | null>(null); // 添加节点选择框位置
   const selectedNodeId = ref<string | null>(null); // 当前选中的节点ID
   const isRefreshNode = ref<string | null>(null); // 是否刷新节点
-  const startNodeSavedByUser = ref<boolean>(false); // 开始节点是否已被用户手动保存过
 
   // 计算添加节点选项列表，排除的节点选项列表
   const nodeSelectList = computed(() => {
@@ -634,22 +633,6 @@ export const useFlowStore = defineStore('flow-store', () => {
     flowZoom.value = Math.max(50, Math.min(300, zoomValue));
   };
 
-  /**
-   * 设置开始节点已被用户保存的状态
-   * @param {boolean} saved - 是否已被保存
-   */
-  const setStartNodeSavedByUser = (saved: boolean) => {
-    startNodeSavedByUser.value = saved;
-  };
-
-  /**
-   * 重置开始节点保存状态
-   * 在组件销毁或工作流重置时调用
-   */
-  const resetStartNodeSavedState = () => {
-    startNodeSavedByUser.value = false;
-  };
-
   return {
     // 数据
     flowData, // 流程图数据
@@ -659,7 +642,6 @@ export const useFlowStore = defineStore('flow-store', () => {
     selectedNodeId, // 当前选中的节点ID
     isRefreshNode, // 是否刷新节点
     advancedOptions, // 高级选项
-    startNodeSavedByUser, // 开始节点是否已被用户手动保存过
 
     // 方法
     initFlowData, // 初始化流程图数据
@@ -668,8 +650,6 @@ export const useFlowStore = defineStore('flow-store', () => {
     updateFlowData, // 更新流程图数据
     setflowZoom, // 设置流程图缩放比例
     setZoomValue, // 直接设置缩放值（用于滚轮缩放）
-    setStartNodeSavedByUser, // 设置开始节点已被用户保存的状态
-    resetStartNodeSavedState, // 重置开始节点保存状态
 
     // 添加节点-数据
     addNodeSelectList, // 添加节点选项列表

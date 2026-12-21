@@ -64,7 +64,7 @@ export default defineComponent({
 				{![BRANCH, EXECUTE_RESULT_BRANCH].includes(this.node.type) ? <BaseNode node={this.node} /> : null}
 
 				{/* 判断是否存在子节点 */}
-				{this.node.childNode?.type && <NodeWrap node={this.node.childNode} depth={nextDepth} />}
+				{this.node.childNode?.type && <NodeWrap key={this.node.childNode.id} node={this.node.childNode} depth={nextDepth} />}
 			</div>
 		)
 	},

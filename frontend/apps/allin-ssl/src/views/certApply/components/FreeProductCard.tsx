@@ -66,7 +66,7 @@ export default defineComponent({
 		}
 
 		return () => (
-			<div class="bg-[var(--content-bg-secondary)] relative border border-[var(--border-color-transparent)] rounded-[0.8rem] p-[2rem] transition-all duration-300 h-full flex flex-col shadow-sm hover:shadow-md hover:-translate-y-[0.2rem]">
+			<div class="bg-[var(--content-bg-secondary)] relative border border-[var(--border-color-transparent)] rounded-[0.8rem] p-[2rem] h-full flex flex-col shadow-sm">
 				{props.product.brand === "LiteSSL" && (
 					<div class="absolute top-[1.2rem] right-[1.2rem] z-10">
 						<NBadge type="warning" value={'推荐'} />
@@ -129,7 +129,7 @@ export default defineComponent({
 						</div>
 						<NButton
 							type="primary"
-							class="gradient-primary-btn flex-none transition-all duration-300 min-w-[9rem] hover:scale-105 hover:shadow-md"
+							class="gradient-primary-btn flex-none min-w-[9rem]"
 							onClick={handleApply}
 							strong
 							round

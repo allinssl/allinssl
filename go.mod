@@ -38,6 +38,7 @@ require (
 	github.com/tjfoc/gmsm v1.4.1
 	github.com/volcengine/volcengine-go-sdk v1.1.11
 	golang.org/x/crypto v0.48.0
+	golang.org/x/mod v0.32.0
 	modernc.org/sqlite v1.37.0
 	software.sslmate.com/src/go-pkcs12 v0.7.0
 )
@@ -133,7 +134,6 @@ require (
 	golang.org/x/arch v0.16.0 // indirect
 	golang.org/x/exp v0.0.0-20250305212735-054e65f0b394 // indirect
 	golang.org/x/image v0.23.0 // indirect
-	golang.org/x/mod v0.32.0 // indirect
 	golang.org/x/net v0.50.0 // indirect
 	golang.org/x/sync v0.19.0 // indirect
 	golang.org/x/sys v0.41.0 // indirect

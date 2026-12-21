@@ -378,7 +378,6 @@ export default defineComponent({
                   />
                   <NButton
                     type="primary"
-					class="gradient-primary-btn"
                     onClick={addSanInput}
                     disabled={!sanInputValue.value.trim()}
                   >
@@ -404,7 +403,7 @@ export default defineComponent({
                         onClose={() => removeSanInput(index)}
                       >
                         <NFlex align="center" size="small">
-                          <span class="text-xl text-gray-500 mr-1">
+                          <span class="text-xl text-[color:var(--form-hint)] mr-1">
                             {
                               sanTypeOptions.find(
                                 (opt) => opt.value === item.type

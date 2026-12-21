@@ -74,7 +74,7 @@ export default defineComponent({
 		loadComponents()
 
 		return () => (
-			<div class=" h-full w-full bg-white transform transition-transform duration-300 flex flex-col p-[1.5rem]">
+			<div class="h-full w-full bg-[var(--app-card)] transform flex flex-col p-[1.5rem]">
 				{renderConfigComponent.value}
 			</div>
 		)

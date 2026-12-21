@@ -1,12 +1,15 @@
-import { defineComponent, ref, onMounted } from 'vue'
+import { defineComponent, inject, ref, onMounted } from 'vue'
 import { NAlert, NButton, NCard, NDataTable, NSpace, NTag, type DataTableColumns } from 'naive-ui'
 import { instance } from '@/api'
 import type { ModuleInfo } from '@/modules/types'
 import { frontendErrors } from '@/modules'
+import { listTableLayout } from '@components/ListControls'
+import { settingsTabKey } from '../settings/sections'
 
 export default defineComponent({
   name: 'Plugins',
   setup() {
+    const activeTab = inject(settingsTabKey)
     const items = ref<ModuleInfo[]>([])
     const loading = ref(false)
     const error = ref('')
@@ -44,14 +47,20 @@ export default defineComponent({
       </NSpace> },
     ]
     onMounted(fetchList)
-    return () => <NCard title="插件管理">
+    const renderContent = () => (
       <NSpace vertical size="large">
         <NAlert type="info">将模块包放入已配置的插件目录后刷新列表。纯前端主题无需可执行程序，含后端的模块独立维护数据。停用和重启不会删除插件数据。</NAlert>
         {error.value && <NAlert type="error">{error.value}</NAlert>}
         {changed.value && <NAlert type="warning">插件状态已变更，刷新页面后加载界面调整。<NButton text onClick={() => location.reload()}>立即刷新</NButton></NAlert>}
         <NSpace><NButton onClick={fetchList} loading={loading.value}>刷新列表</NButton></NSpace>
-        <NDataTable columns={columns} data={items.value} loading={loading.value} rowKey={item => item.id} scrollX={1000} />
+        <NDataTable
+          {...listTableLayout(columns, { minimumWidth: activeTab?.value ? 1200 : 1220 })}
+          data={items.value} loading={loading.value} rowKey={item => item.id}
+        />
       </NSpace>
-    </NCard>
+    )
+    return () => activeTab?.value
+      ? <div class="w-full p-6">{renderContent()}</div>
+      : <NCard title="插件管理">{renderContent()}</NCard>
   },
 })

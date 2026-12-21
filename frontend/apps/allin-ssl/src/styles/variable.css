@@ -43,6 +43,10 @@
 
 	--border-color-transparent: #e5e7eb;
 	--form-more-color: #18a058;
+	--form-hint: theme('colors.gray.500');
+	--form-label: theme('colors.gray.700');
+	--offer-price: theme('colors.red.500');
+	--param-hint: theme('colors.orange.600');
 	--form-log-bg: #f9fafb;
 	--form-log-code-bg: #e5e7eb;
 	--form-divider-title-weight: 500;
@@ -73,58 +77,46 @@
 .setting-title {
 	color: var(--setting-title-primary);
 }
-/* 暗色主题 */
-:root.dark,
+
+/* 旧页面的自定义颜色与 Naive UI 主题同步。 */
 :root.defaultDark {
-	--n-layout-content-background-color: #0F0F0F; /* 内容区背景颜色 */
-	--n-header-color: #0f0f0f;
-	--n-color: #000;
+	color-scheme: dark;
+	--n-layout-content-background-color: var(--app-bg);
+	--n-text-color4: var(--app-text-1);
+	--n-text-color5: var(--app-text-3);
 
-	/* 自定义文本颜色 - 暗色主题 */
-	--n-success-bg-color-light: transparent;
-	--n-success-primary-color: #fff;
-	--n-text-color4: var(--n-text-color); /* 暗色主题下的浅灰色文本，与 #1F2937 形成对比 */
-	--n-text-color5: #969696; /* 暗色主题下的浅灰色文本，与 #1F2937 形成对比 */
+	--n-error-bg-color-light: color-mix(in srgb, var(--app-error) 10%, transparent);
+	--n-error-primary-color: var(--app-error);
+	--n-error-text-color: var(--app-error);
+	--n-error-border-color: var(--app-error);
+	--n-success-bg-color-light: color-mix(in srgb, var(--app-success) 10%, transparent);
+	--n-success-status-color: var(--app-success);
+	--n-success-primary-color: var(--app-success);
+	--n-success-text-color: var(--app-success);
+	--n-success-border-color: var(--app-success);
+	--n-warning-bg-color-light: color-mix(in srgb, var(--app-warning) 10%, transparent);
+	--n-warning-primary-color: var(--app-warning);
 
-	/* 菜单激活项渐变颜色 */
-	--menu-active-gradient-start: #9C6240;
-	--menu-active-gradient-end: #FFCF76;
-	--menu-active-gradient: linear-gradient(135deg, var(--menu-active-gradient-start) 0%, var(--menu-active-gradient-end) 100%);
-
-	/* Home View Custom Colors - Dark Theme */
-	--color-workflow-bg: rgba(var(--n-success-color-rgb), 0.12); /* 使用 Naive UI 暗色主题成功色的 RGB 值，并调整透明度 */
-	--color-workflow-icon-wrapper-bg: rgba(var(--n-success-color-rgb), 0.22);
-
-	--color-cert-bg: rgba(var(--n-warning-color-rgb), 0.12); /* 使用 Naive UI 暗色主题警告色的 RGB 值，并调整透明度 */
-	--color-cert-icon-wrapper-bg: rgba(var(--n-warning-color-rgb), 0.22);
-
-	--color-monitor-bg: rgba(167, 139, 250, 0.12); /* 调整为较亮的紫色，并设置透明度 */
-	--color-monitor-icon-wrapper-bg: rgba(167, 139, 250, 0.22);
-	--color-monitor-text: #A78BFA; /* 较亮的紫色，用于暗色主题 */
-
-	--color-decorative-element-bg: rgba(30, 41, 59, 0.7); /* 暗色主题下的装饰背景色 */
-
-	--border-radius-base: 6px;
-
-	--content-bg-base: #1c1c1c;
-
-	--bt-card-bg-color-active: #000000;
-	--content-bg-secondary: #0f0f0f;
-
-	--border-color-transparent: transparent;
-	--form-more-color: #ffffff;
-	--form-log-bg: #2f2f2f;
-	--form-log-code-bg: #000;
-	--form-divider-title-weight: 600;
-	--table-link-type: underline;
-	--workflow-header-input-bg: #2f2f2f;
-
-	--setting-input-bg: #1c1c1c;
-	--setting-input-bg2: #0f0f0f;
-	--setting-title-primary: #fff;
-	--theme-select-bg: #171717;
-
-	--n-success-border-color: #f4d1b4;
-	--color-text-primary-success: #f4d1b4;
-	--color-card-title: #f4d1b4;
+	--content-bg-base: var(--app-card);
+	--content-bg-secondary: var(--app-card);
+	--border-color-transparent: var(--app-divider);
+	--form-more-color: var(--app-primary);
+	--form-hint: var(--app-text-3);
+	--form-label: var(--app-text-2);
+	--offer-price: var(--app-error);
+	--param-hint: var(--app-warning);
+	--param-notice: var(--app-warning);
+	--channel-link: var(--app-primary);
+	--channel-help: var(--app-primary);
+	--form-log-bg: var(--app-surface);
+	--form-log-code-bg: var(--app-bg);
+	--monitor-upload-progress-bar-bg: var(--app-primary);
+	--setting-input-bg: var(--app-surface);
+	--setting-input-bg2: var(--app-surface);
+	--setting-title-primary: var(--app-text-1);
+	--theme-select-bg: var(--app-surface);
+	--color-text-primary-success: var(--app-primary);
+	--color-card-title: var(--app-text-1);
+	--bt-card-bg-color: var(--app-card);
+	--bt-card-bg-color-active: var(--app-surface);
 }

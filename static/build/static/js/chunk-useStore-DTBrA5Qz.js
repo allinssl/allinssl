@@ -1,0 +1,13 @@
+import{a1 as C,a2 as b,u as R,r as n,$ as a}from"./main-DXtO-odR.js";import{settingsSections as S}from"./chunk-sections-BtJ2xdMJ.js";import{b as k,s as F,g as T,c as x,u as q,t as L,d as j}from"./chunk-setting-b1CHcsVk.js";const{handleError:o}=R(),E=C("settings-store",()=>{const r=n("general"),h=n(S.map(t=>({...t}))),c=n({timeout:30,secure:"",username:"admin",password:"",https:0,key:"",cert:""}),l=n([]),p=n({mail:a("t_68_1745289354676"),dingtalk:a("t_32_1746773348993"),workwx:a("t_33_1746773350932"),feishu:a("t_34_1746773350153"),webhook:"WebHook"}),d=n({name:"",enabled:"1",receiver:"",sender:"",smtpHost:"",smtpPort:"465",smtpTLS:!1,password:""}),u=n({name:"",enabled:"1",webhook:"",secret:""}),m=n({name:"",enabled:"1",url:"",data:"",method:"post",headers:"Content-Type: application/json",ignore_ssl:!1}),_=n({name:"",enabled:"1",webhook:"",secret:""}),f=n({name:"",enabled:"1",url:"",data:`{
+  "msgtype": "news",
+  "news": {
+    "articles": [
+      {
+        "title": "__subject__",
+        "description": "__body__。",
+        "url": "https://allinssl.com/",
+        "picurl": "https://allinssl.com/logo.svg"
+      }
+    ]
+  }
+}`}),g=n({version:"1.0.0",hasUpdate:!1,latestVersion:"",updateLog:"",qrcode:{service:"https://example.com/service_qr.png",wechat:"https://example.com/wechat_qr.png"},description:a("t_0_1747904536291")}),y=async()=>{try{const{data:t}=await k().fetch();c.value={...c.value,...t||{}}}catch(t){o(t).default(a("t_0_1745464080226"))}},w=async t=>{try{const{fetch:e,message:s}=F(t);s.value=!0,await e()}catch(e){o(e).default(a("t_1_1745464079590"))}},i=async(t={p:1,search:"",limit:1e3})=>{try{const{data:e}=await T(t).fetch();l.value=(e||[]).map(({config:s,...v})=>({config:JSON.parse(s),...v}))}catch(e){l.value=[],o(e).default(a("t_4_1745464075382"))}};return{activeTab:r,tabOptions:h,generalSettings:c,notifyChannels:l,channelTypes:p,emailChannelForm:d,feishuChannelForm:u,webhookChannelForm:m,dingtalkChannelForm:_,wecomChannelForm:f,aboutInfo:g,fetchGeneralSettings:y,saveGeneralSettings:w,fetchNotifyChannels:i,addReportChannel:async t=>{try{const{fetch:e,message:s}=x(t);s.value=!0,await e()}catch(e){o(e).default(a("t_5_1745464086047"))}},updateReportChannel:async t=>{try{const{fetch:e,message:s}=q(t);s.value=!0,await e()}catch(e){o(e).default(a("t_6_1745464075714"))}},deleteReportChannel:async({id:t})=>{try{const{fetch:e,message:s}=j({id:t});s.value=!0,await e(),await i()}catch(e){o(e).default(a("t_7_1745464073330"))}},testReportChannel:async t=>{try{const{fetch:e,message:s}=L(t);s.value=!0,await e()}catch(e){o(e).default(a("t_0_1746676862189"))}}}}),P=()=>{const r=E();return{...r,...b(r)}};export{E as useSettingsStore,P as useStore};

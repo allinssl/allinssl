@@ -1,0 +1,1 @@
+import{l as t}from"./main-DXtO-odR.js";const r=o=>t("/v1/monitor/get_list",o),n=o=>t("/v1/monitor/add_monitor",o),e=o=>t("/v1/monitor/upd_monitor",o),s=o=>t("/v1/monitor/del_monitor",o),m=o=>t("/v1/monitor/set_monitor",o),a=o=>t("/v1/monitor/get_monitor_info",o),d=o=>t("/v1/monitor/get_err_record",o);export{d as a,r as b,n as c,s as d,a as g,m as s,e as u};

@@ -1,14 +1,15 @@
 import { defineComponent, onMounted } from 'vue'
-import { NButton, NSelect, NSpace } from 'naive-ui'
-import { Search } from '@vicons/carbon'
+import { NButton, NSpace, type DataTableRowKey } from 'naive-ui'
 
 import { $t } from '@locales/index'
 import { useThemeCssVar } from '@baota/naive-ui/theme'
 import { ModuleRouterView as RouterView } from '@/modules'
+import type { SiteMonitorItem } from '@/types/monitor'
 
 import { useController } from './useController'
 
 import BaseComponent from '@components/BaseLayout'
+import { ListBatchActions } from '@components/ListControls'
 import EmptyState from '@components/TableEmptyState'
 
 /**
@@ -56,19 +57,19 @@ export default defineComponent({
 								// 头部左侧区域 - 添加按钮和导入按钮
 								headerLeft: () => (
 									<NSpace>
-										<NButton type="primary" size="large" class="gradient-primary-btn px-5" onClick={openAddForm}>
+										<NButton type="primary" size="medium" class="px-5" onClick={openAddForm}>
 											{$t('t_11_1745289354516')}
 										</NButton>
-										<NButton type="default" size="large" class="gradient-default-btn px-5" onClick={openImportForm}>
+										<NButton type="default" size="medium" class="px-5" onClick={openImportForm}>
 											{$t('t_0_1752724141380')}
 										</NButton>
 									</NSpace>
 								),
 								// 头部右侧区域 - 搜索框和列设置
 								headerRight: () => (
-									<NSpace align="center" size="medium">
-										<SearchComponent class="header-search" placeholder={$t('t_12_1745289356974')} />
+									<NSpace align="center" justify="end" size="medium">
 										<ColumnSettingsComponent />
+										<SearchComponent class="header-search" size="medium" placeholder={$t('t_12_1745289356974')} />
 									</NSpace>
 								),
 								// 内容区域 - 监控表格
@@ -76,10 +77,9 @@ export default defineComponent({
 									<div class="rounded-lg">
 										<TableComponent
 											checkedRowKeys={checkedRowKeysRef.value}
-											onUpdateCheckedRowKeys={(keys) => { checkedRowKeysRef.value = keys as string[] }}
-											rowKey={(row) => row.id.toString()}
+											onUpdateCheckedRowKeys={(keys: DataTableRowKey[]) => { checkedRowKeysRef.value = keys as string[] }}
+											rowKey={(row: SiteMonitorItem) => row.id.toString()}
 											size="medium"
-											scroll-x="1800"
 											v-slots={{
 												empty: () => <EmptyState addButtonText={$t('t_11_1745289354516')} onAddClick={openAddForm} />,
 											}}
@@ -87,10 +87,8 @@ export default defineComponent({
 									</div>
 								),
 								footerLeft: () => (
-									<div class="mt-4 flex items-center gap-3">
-										<NSelect value="delete" options={[{ label: '删除', value: 'delete' }]} style={{ width: '120px' }} disabled={checkedRowKeysRef.value.length === 0} size="small" />
-										<NButton size="small" type="primary" disabled={checkedRowKeysRef.value.length === 0} onClick={handleBatchDelete}>批量操作</NButton>
-										<span class="text-gray-500">已选中 {checkedRowKeysRef.value.length} 项</span>
+									<div class="mt-4">
+										<ListBatchActions count={checkedRowKeysRef.value.length} onAction={handleBatchDelete} />
 									</div>
 								),
 								// 底部右侧区域 - 分页组件

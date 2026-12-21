@@ -1,5 +1,5 @@
 import type { DataTableColumns, DataTableInst, DataTableProps } from 'naive-ui'
-import type { Ref } from 'vue'
+import type { CSSProperties, Ref } from 'vue'
 
 /** 列可见性配置接口 */
 export interface ColumnVisibility {
@@ -44,6 +44,14 @@ export interface UseTableOptions<T = Record<string, any>, Z extends Record<strin
 	extends Partial<DataTableProps> {
 	/** 表格列配置 */
 	config: DataTableColumns<T>
+	/** 根据可见列计算渲染布局，省略时沿用默认列宽和滚动行为。 */
+	resolveLayout?: (visible: DataTableColumns<T>) => {
+		columns: DataTableColumns<T>
+		scrollX: number
+		tableLayout: 'fixed' | 'auto'
+		style?: CSSProperties
+		themeOverrides?: DataTableProps['themeOverrides']
+	} | undefined
 	/** 数据请求函数 */
 	request: <T>(params: Z) => Promise<TableResponse<T>>
 	/** 默认请求参数 */

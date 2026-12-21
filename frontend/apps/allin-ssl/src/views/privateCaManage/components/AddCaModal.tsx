@@ -259,7 +259,6 @@ export default defineComponent({
                 <NIcon
                   size="16"
                   color="var(--form-more-color)"
-                  class="transition-transform duration-200"
                   style={{
                     transform: showAdvancedConfig.value
                       ? "rotate(180deg)"

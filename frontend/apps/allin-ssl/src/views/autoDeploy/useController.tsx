@@ -3,26 +3,23 @@ import { useRoute, useRouter } from 'vue-router'
 import { useStore } from '@autoDeploy/useStore'
 import {
 	useDialog,
-	useTable,
-	useModal,
 	useFormHooks,
 	useForm,
 	useModalHooks,
-	useMessage,
-	useSearch,
 } from '@baota/naive-ui/hooks'
+import { useListSearch, useListTable } from '@components/ListControls'
 import { useStore as useWorkflowViewStore } from '@autoDeploy/children/workflowView/useStore'
 import { useError } from '@baota/hooks/error'
-import AddWorkflowModal from './components/WorkflowModal'
 import HistoryModal from './components/HistoryModal'
 import HistoryLogsModal from './components/historyLogsModal'
 import CAManageModal from './components/CAManageModal'
+import { createSummaryColumns } from './components/WorkflowSummaryCell'
 import { $t } from '@/locales'
-import { router } from '@router/index'
 import { CACertificateAuthorization } from '@config/data'
 import SvgIcon from '@components/SvgIcon'
 import { isEmail } from '@baota/utils/business'
-import { useTheme } from "@baota/naive-ui/theme";
+import { useDeployModal } from './appearance'
+import styles from './index.module.css'
 
 import type {
   WorkflowItem,
@@ -38,7 +35,6 @@ const {
   refreshTable,
   fetchWorkflowList,
   fetchWorkflowHistory,
-  workflowFormData,
   deleteExistingWorkflow,
   executeExistingWorkflow,
   stopExistingWorkflow,
@@ -62,7 +58,6 @@ const {
   detectionRefresh,
 } = useWorkflowViewStore();
 const { handleError } = useError();
-const { useFormSlot } = useFormHooks();
 
 /**
  * @description 状态列
@@ -75,6 +70,7 @@ const statusCol = <T extends Record<string, any>>(
 ): TableColumn<T> => ({
   title,
   key,
+  className: styles.status,
   width: 100,
   render: (row: T) => {
     const statusMap: Record<string, { type: string; text: string }> = {
@@ -122,8 +118,6 @@ export const useController = () => {
   const route = useRoute();
   // 获取路由实例
   const router = useRouter();
-  // 获取主题状态
-  const { isDark } = useTheme();
 
   // 判断是否为子路由
   const hasChildRoutes = computed(() => route.path !== "/auto-deploy");
@@ -188,6 +182,7 @@ export const useController = () => {
     {
       title: $t("t_0_1745215914686"),
       key: "name",
+      className: styles.name,
       width: 200,
       ellipsis: {
         tooltip: true,
@@ -219,20 +214,24 @@ export const useController = () => {
     {
       title: $t("t_7_1745215914189"),
       key: "created_at",
-      width: 180,
+      className: styles.time,
+      width: 116,
       render: (row: WorkflowItem) => row.create_time || "-",
     },
     {
       title: $t("t_1_1750129254278"),
       key: "last_run_time",
-      width: 180,
+      className: styles.time,
+      width: 116,
       render: (row: WorkflowItem) => row.last_run_time || "-",
     },
+    ...createSummaryColumns(),
     statusCol<WorkflowItem>("last_run_status", $t("t_2_1750129253921")),
     {
       title: "执行周期",
       key: "exec_time",
-      width: 150,
+      className: styles.schedule,
+      width: 124,
       render: (row: WorkflowItem) => (
         <span>{formatExecTime(row.exec_time, row.exec_type)}</span>
       ),
@@ -242,49 +241,40 @@ export const useController = () => {
       key: "actions",
       fixed: "right",
       align: "right",
-      width: 220,
+      // 为五个默认字号的文字按钮留出一行空间。
+      width: 244,
       render: (row: WorkflowItem) => (
         <NSpace justify="end">
           <NButton
-            size="tiny"
-            strong
-            secondary
+            text
             type="primary"
             onClick={() => handleViewHistory(row)}
           >
             {$t("t_9_1745215914666")}
           </NButton>
           <NButton
-            size="tiny"
-            strong
-            secondary
+            text
             type="primary"
             onClick={() => handleExecuteWorkflow(row)}
           >
             {$t("t_10_1745215914342")}
           </NButton>
           <NButton
-            size="tiny"
-            strong
-            secondary
+            text
             type="primary"
             onClick={() => handleCopyWorkflow(row)}
           >
             复制
           </NButton>
           <NButton
-            size="tiny"
-            strong
-            secondary
+            text
             type="primary"
             onClick={() => handleEditWorkflow(row)}
           >
             {$t("t_11_1745215915429")}
           </NButton>
           <NButton
-            size="tiny"
-            strong
-            secondary
+            text
             type="error"
             onClick={() => handleDeleteWorkflow(row)}
           >
@@ -296,7 +286,7 @@ export const useController = () => {
   ];
 
   // 表格实例
-  const { TableComponent, PageComponent, loading, param, fetch } = useTable<
+  const { TableComponent, PageComponent, loading, param, fetch } = useListTable<
     WorkflowItem,
     WorkflowListParams
   >({
@@ -309,7 +299,7 @@ export const useController = () => {
   });
 
   // 搜索实例
-  const { SearchComponent } = useSearch({
+  const { SearchComponent } = useListSearch({
     onSearch: (value) => {
       param.value.search = value;
       fetch();
@@ -332,19 +322,12 @@ export const useController = () => {
   );
 
   /**
-   * @description 打开添加工作流弹窗
+   * @description 直接进入快捷创建，在编辑器中切换模板。
    */
   const handleAddWorkflow = () => {
     detectionRefresh.value = true;
-    useModal({
-      title: $t("t_5_1746667590676"),
-      component: AddWorkflowModal,
-      footer: true,
-      area: 500,
-      onUpdateShow(show) {
-        if (!show) fetch();
-      },
-    });
+    resetWorkflowData();
+    router.push("/auto-deploy/workflow-view?type=quick");
   };
 
   /**
@@ -352,7 +335,7 @@ export const useController = () => {
    * @param {number} workflowId - 工作流ID
    */
   const handleViewHistory = async (workflow: WorkflowItem) => {
-    useModal({
+    useDeployModal({
       title: workflow
         ? `【${workflow.name}】 - ${$t("t_9_1745215914666")}`
         : $t("t_9_1745215914666"),
@@ -470,11 +453,12 @@ export const useController = () => {
   /**
    * @description 检测是否需要添加工作流
    */
-  const isDetectionAddWorkflow = () => {
+  const isDetectionAddWorkflow = async () => {
     const { type } = route.query;
     if (type?.includes("create")) {
+      // 先清除首页快捷入口的参数，返回列表时不再触发创建。
+      await router.replace({ query: {} });
       handleAddWorkflow();
-      router.push({ query: {} });
     }
   };
 
@@ -504,7 +488,7 @@ export const useController = () => {
    * @description 打开CA授权管理弹窗
    */
   const handleOpenCAManage = ({ type }: { type: string } = { type: "" }) => {
-    useModal({
+    useDeployModal({
       title: $t("t_0_1747903670020"),
       component: CAManageModal,
       componentProps: { type },
@@ -524,7 +508,7 @@ export const useController = () => {
     isDetectionOpenCAManage, // 检测是否需要打开CA授权管理弹窗
     isDetectionOpenAddCAForm, // 检测是否需要打开添加CA授权弹窗
     handleViewHistory, // 查看工作流执行历史
-    handleAddWorkflow, // 打开添加工作流弹窗
+    handleAddWorkflow, // 新建工作流
     handleChangeActive, // 切换工作流状态
     handleSetWorkflowExecType, // 设置工作流运行方式
     handleExecuteWorkflow, // 执行工作流
@@ -536,35 +520,6 @@ export const useController = () => {
     loading,
     param,
   };
-};
-
-/**
- * @description 添加工作流业务逻辑控制器
- * @returns {Object} 返回添加工作流业务逻辑控制器实例
- */
-export const useAddWorkflowController = () => {
-  const { confirm } = useModalHooks();
-  // 表单配置
-  const config = computed(() => [useFormSlot("template")]);
-
-  // 表单实例
-  const { component: AddWorkflowForm, data } = useForm({
-    config,
-    rules: {},
-    defaultValue: workflowFormData,
-  });
-
-  // 确认添加工作流
-  confirm(async (close) => {
-    try {
-      close();
-      resetWorkflowData();
-      router.push(`/auto-deploy/workflow-view?type=${data.value.templateType}`);
-    } catch (error) {
-      handleError(error);
-    }
-  });
-  return { AddWorkflowForm };
 };
 
 /**
@@ -607,7 +562,7 @@ export const useHistoryController = (id: string) => {
    * @param {number} workflowId - 工作流ID
    */
   const handleViewHistoryDetail = async (workflowId: string) => {
-    useModal({
+    useDeployModal({
       title: $t("t_0_1746579648713"),
       component: HistoryLogsModal,
       area: 730,
@@ -657,6 +612,7 @@ export const useHistoryController = (id: string) => {
     {
       title: $t("t_4_1745227838558"),
       key: "create_time",
+      className: styles.time,
       width: 200,
       render: (row: WorkflowHistoryItem) => {
         // 处理数字类型的时间戳
@@ -666,6 +622,7 @@ export const useHistoryController = (id: string) => {
     {
       title: $t("t_5_1745227839906"),
       key: "end_time",
+      className: styles.time,
       width: 200,
       render: (row: WorkflowHistoryItem) => {
         // 处理数字类型的时间戳
@@ -700,9 +657,7 @@ export const useHistoryController = (id: string) => {
         <NSpace justify="end" size="small">
           {row.status === "running" && (
             <NButton
-              size="tiny"
-              strong
-              secondary
+              text
               type="error"
               onClick={() => handleStopWorkflow(row)}
             >
@@ -710,21 +665,15 @@ export const useHistoryController = (id: string) => {
             </NButton>
           )}
           <NButton
-            size="tiny"
-            strong
-            secondary
+            text
             type="primary"
-            class="table-action-btn"
             onClick={() => handleViewHistoryDetail(row.id.toString())}
           >
             {$t("t_12_1745227838814")}
           </NButton>
           <NButton
-            size="tiny"
-            strong
-            secondary
+            text
             type="error"
-            class="table-action-btn"
             onClick={() => handleViewHistoryDel(row.id.toString())}
           >
             删除
@@ -735,7 +684,7 @@ export const useHistoryController = (id: string) => {
   ];
 
   // 表格实例
-  const { TableComponent, PageComponent, loading, fetch } = useTable<
+  const { TableComponent, PageComponent, loading, fetch } = useListTable<
     WorkflowHistoryItem,
     WorkflowHistoryParams
   >({
@@ -787,6 +736,7 @@ export const useCAManageController = (props: { type: string }) => {
 		{
 			title: $t('t_1_1745735764953'),
 			key: 'email',
+			className: styles.name,
 			ellipsis: {
 				tooltip: true,
 			},
@@ -808,6 +758,7 @@ export const useCAManageController = (props: { type: string }) => {
 		{
 			title: $t('t_7_1745215914189'),
 			key: 'create_time',
+			className: styles.time,
 			width: 180,
 			render: (row: EabItem) => (row.create_time ? row.create_time : '--'),
 		},
@@ -819,10 +770,10 @@ export const useCAManageController = (props: { type: string }) => {
 			fixed: 'right' as const,
 			render: (row: EabItem) => (
 				<NSpace justify="end">
-					<NButton class="table-action-btn" size="tiny" strong secondary type="primary" onClick={() => handleEdit(row)}>
+					<NButton text type="primary" onClick={() => handleEdit(row)}>
 						{$t('t_11_1745215915429')}
 					</NButton>
-					<NButton class="table-action-btn-danger" size="tiny" strong secondary type="error" onClick={() => confirmDelete(row.id.toString())}>
+					<NButton text type="error" onClick={() => confirmDelete(row.id.toString())}>
 						{$t('t_12_1745215914312')}
 					</NButton>
 				</NSpace>
@@ -831,7 +782,7 @@ export const useCAManageController = (props: { type: string }) => {
 	]
 
 	// 表格实例
-	const { TableComponent, PageComponent, loading, param, total, fetch } = useTable<EabItem, EabListParams>({
+	const { TableComponent, PageComponent, loading, param, total, fetch } = useListTable<EabItem, EabListParams>({
 		config: columns,
 		request: fetchEabList,
 		defaultValue: { p: 1, limit: 10 },
@@ -886,7 +837,7 @@ export const useCAManageController = (props: { type: string }) => {
 			HmacEncoded: row.HmacEncoded || '',
 			CADirURL: row.CADirURL || '',
 		})
-		useModal({
+		useDeployModal({
 			title: $t('t_3_1750129254533'),
 			area: 500,
 			component: () => import('./components/CAManageForm').then((m) => m.default),
@@ -903,7 +854,7 @@ export const useCAManageController = (props: { type: string }) => {
 	 */
 	const handleOpenAddForm = () => {
 		resetCaForm()
-		useModal({
+		useDeployModal({
 			title: $t('t_4_1747903685371'),
 			area: 500,
 			component: () => import('./components/CAManageForm').then((m) => m.default),
@@ -1024,7 +975,7 @@ export const useCAFormController = (props?: { isEdit?: boolean; editId?: string 
 				{option.label ? (
 					renderLabel(option)
 				) : (
-					<span class="text-[1.4rem] text-gray-400">{$t('t_7_1747903678624')}</span>
+					<span class="text-[1.4rem] deploy-ca-placeholder">{$t('t_7_1747903678624')}</span>
 				)}
 			</NFlex>
 		)

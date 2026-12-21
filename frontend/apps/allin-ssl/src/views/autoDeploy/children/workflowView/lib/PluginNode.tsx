@@ -1,5 +1,5 @@
 import { computed, defineComponent, h, type PropType, type Ref } from 'vue'
-import { useModal } from '@baota/naive-ui/hooks'
+import { useDeployModal } from '@autoDeploy/appearance'
 import { getPluginWorkflowForm, getPluginWorkflowNode } from '@components/FlowChart/lib/config'
 import { useStore } from '@components/FlowChart/useStore'
 import type { BaseNodeData } from '@components/FlowChart/types'
@@ -19,7 +19,7 @@ export default defineComponent({
       const form = getPluginWorkflowForm(node.type) || meta.value?.form
       if (!form) return
       let modal: { close: () => void }
-      modal = useModal({
+      modal = useDeployModal({
         title: node.name,
         area: '60rem',
         footer: false,

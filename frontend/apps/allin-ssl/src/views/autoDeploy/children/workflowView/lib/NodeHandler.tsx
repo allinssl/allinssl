@@ -1,4 +1,4 @@
-import { useModal } from '@baota/naive-ui/hooks'
+import { useDeployModal } from '@autoDeploy/appearance'
 import { $t } from '@locales/index'
 import { getPluginWorkflowForm } from '@components/FlowChart/lib/config'
 import { useStore } from '@components/FlowChart/useStore'
@@ -29,7 +29,7 @@ export function useNodeHandler<T = Record<string, any>>() {
 		if (form) {
 			const { updateNodeConfig } = useStore()
 			let modal: { close: () => void }
-			modal = useModal({
+			modal = useDeployModal({
 				title: `${selectedNode.value?.name}${title || $t('t_1_1745490731990')}`,
 				area,
 				footer: false,
@@ -45,7 +45,7 @@ export function useNodeHandler<T = Record<string, any>>() {
 			})
 			return
 		}
-		useModal({
+		useDeployModal({
 			title: `${selectedNode.value?.name}${title || $t('t_1_1745490731990')}`,
 			area,
 			component: () => drawerComponent(selectedNode.value),

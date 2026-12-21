@@ -12,7 +12,7 @@
   height: 0;
   border-style: solid;
   border-width: 1.2rem 0.6rem 0;
-  border-color: #cacaca transparent transparent;
+  border-color: var(--n-icon-color) transparent transparent;
 }
 
 .nodeContent {
@@ -21,55 +21,48 @@
   align-items: center;
   width: 20rem;
   min-height: 8rem;
-  font-size: 1.4rem;
-  box-shadow: .2rem .2rem .5rem .2rem rgba(0, 0, 0, 0.2);
   white-space: normal;
   word-break: break-word;
   position: relative;
   box-sizing: border-box;
   border-radius: 0.5rem;
-  transition: box-shadow 0.1s;
 }
 
-.nodeContent:hover {
-  box-shadow: 0.3rem 0.3rem .6rem 0.3rem rgba(0, 0, 0, 0.2);
+.nodeContent, .nodeErrorTips {
+  font-size: var(--n-font-size);
+  color: var(--n-text-color-2);
+  background-color: var(--n-card-color);
+  box-shadow: 0 0 0 1px var(--n-divider-color), var(--n-box-shadow-1);
 }
 
 .nodeSelected {
-  box-shadow: 0 0 0 2px #1e83e9;
-  border: 1px solid #1e83e9;
+  box-shadow: 0 0 0 1px var(--n-primary-color-hover), var(--n-box-shadow-1);
+  border: 1px solid var(--n-primary-color);
 }
 
 .nodeHeader {
-  @apply w-full flex relative items-center justify-center bg-[#1e83e9] rounded-t-[0.5rem] p-[0.5rem_1rem] text-white box-border;
+  @apply w-full flex relative items-center justify-center rounded-t-[0.5rem] p-[0.5rem_1rem] box-border;
+  color: var(--app-on-primary);
+  background-color: var(--n-primary-color);
 }
 
-.nodeHeaderBranch{
-	@apply flex-1 justify-between;
+.nodeHeaderBranch {
+  @apply flex-1 justify-between;
 }
 
-.nodeCondition{
-	min-height: 5rem;
+.nodeCondition {
+  min-height: 5rem;
 }
 
 .nodeConditionHeader {
-	min-height: 5rem;
-	border-radius: 1rem;
-	color: #333 !important;
-	background-color: #f8fafc !important;
+  min-height: 5rem;
+  border-radius: 1rem;
+  color: var(--n-text-color-2);
+  background-color: var(--n-card-color);
 }
 
-.nodeConditionHeader input{
-	color: #333 !important;
-}
-
-.nodeConditionHeader input:focus{
-	background-color: #efefef !important;
-}
-
-
-.nodeConditionHeader .nodeIcon{
-	color: #333 !important;		
+.nodeConditionHeader .nodeClose {
+  color: var(--n-text-color-3);
 }
 
 .nodeIcon {
@@ -85,15 +78,24 @@
 }
 
 .nodeHeaderTitleInput {
-  @apply w-auto ;
+  @apply w-auto;
 }
 
 .nodeHeaderTitleInput input {
-  @apply w-full text-center border border-none rounded px-2 py-1 text-[#fff] focus:outline-none bg-transparent;
+  @apply w-full text-center border border-none rounded px-2 py-1 focus:outline-none bg-transparent;
+  color: inherit;
+  font-family: var(--n-font-family);
+  font-weight: var(--n-font-weight-strong);
+}
+
+.nodeConditionHeader input {
+  color: var(--n-text-color-1);
 }
 
 .nodeHeaderTitleInput input:focus {
-  @apply border-[#1e83e9] text-[#333];
+  border-color: var(--n-primary-color);
+  background-color: var(--n-card-color);
+  color: var(--n-text-color-2);
 }
 
 .nodeHeaderTitleEdit {
@@ -109,20 +111,13 @@
 }
 
 .nodeBody {
-  @apply w-full flex-1 flex flex-col justify-center bg-white rounded-b-[0.5rem] p-[1rem] text-[#5a5e66] cursor-pointer box-border;
-}
-
-.nodeConditionBody {
-  @apply bg-[#f8fafc] rounded-[0.5rem];
+  @apply w-full flex-1 flex flex-col justify-center rounded-b-[0.5rem] p-[1rem] cursor-pointer box-border;
+  background-color: var(--n-card-color);
+  color: var(--n-text-color-2);
 }
 
 .nodeError {
-
-	box-shadow: 0 0 1rem 0.2rem rgba(243, 5, 5, 0.5);
-}
-
-.nodeError:hover {
-	box-shadow: 0 0 1.2rem 0.4rem rgba(243, 5, 5, 0.5);
+  box-shadow: 0 0 0 1px var(--n-error-color), var(--n-box-shadow-1);
 }
 
 .nodeErrorMsg {
@@ -144,9 +139,7 @@
   transform: translateY(-50%);
   left: 4.5rem;
   min-width: 15rem;
-  background-color: white;
   border-radius: 0.5rem;
-  box-shadow: 0.5rem 0.5rem 1rem 0.2rem rgba(0, 0, 0, 0.2);
   display: flex;
   padding: 1.6rem;
 }
@@ -161,7 +154,7 @@
   top: 50%;
   left: -2rem;
   transform: translateY(-50%);
-  border-color: transparent #FFFFFF transparent transparent;
+  border-color: transparent var(--n-card-color) transparent transparent;
 }
 
 .nodeMove {
@@ -178,85 +171,14 @@
 
 .nodeMoveIcon {
   @apply w-[3.5rem] h-[3.5rem] cursor-pointer;
-} 
+}
 
 .endNode {
-	@apply w-[1.5rem] h-[1.5rem] rounded-[1rem] bg-[#cacaca]
+  @apply w-[1.5rem] h-[1.5rem] rounded-[1rem];
+  background-color: var(--n-icon-color);
 }
 
 .endNodeTxt {
-	@apply text-[#5a5e66] mb-[10rem] pt-2
-}
-
-:global(.defaultDark) {
-	.nodeBody {
-		background-color: #0f0f0f;
-		> div {
-			div {
-				color: #f4d1b4!important;
-			}
-		}
-		:global(.n-tag) {
-			position: relative;
-			cursor: pointer;
-			z-index: 0;
-			background-color: transparent;
-			border-radius: 30px;
-			:global(.n-tag__border) {
-				border-color: #f4d1b4 !important;
-			}
-		}
-	}
-	.nodeHeader {
-		font-weight: 600;
-		background-color: transparent!important;
-		input{
-			color: #0f0f0f!important;
-		}
-	}
-	.nodeContent {
-		border-radius: 6px;
-		padding: 1px;
-		background-color: #f4d1b4;
-	}
-	.nodeArrows::before {
-		display: none;
-	}
-	.endNode {
-		background-color: #f4d1b4!important;
-	}
-	.endNodeTxt {
-		color: #f4d1b4;
-	}
-	.nodeConditionHeader {
-		background-color: transparent!important;
-	}
-	.nodeConditionHeader input:focus {
-		background-color: transparent!important;
-	}
-	
-	/* 执行结果分支 - 成功状态的边框 */
-	[data-branch-type="success"] .nodeExecuteResultBranch {
-		border: 1px solid #20a53a !important;
-		input {
-			color: #20a53a !important;
-		}
-		:global(.nodeClose ) {
-			svg {
-				color: #20a53a !important;
-			}
-		}
-	}
-
-	/* 执行结果分支 - 失败状态的边框 */
-	[data-branch-type="fail"] .nodeExecuteResultBranch {
-		border: 1px solid var(--n-error-primary-color) !important;
-		input {
-			color: var(--n-error-primary-color) !important;
-		}
-	}
-	.nodeExecuteResultBranch {
-		background-image: none!important;
-		background-color: #0f0f0f!important;
-	}
+  @apply mb-[10rem] pt-2;
+  color: var(--n-text-color-3);
 }

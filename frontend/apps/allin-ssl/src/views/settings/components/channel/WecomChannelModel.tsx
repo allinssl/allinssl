@@ -60,22 +60,22 @@ export default defineComponent({
 				<WecomForm labelPlacement="top"></WecomForm>
 
 				{/* 模板变量说明 */}
-				<div class="mt-4 p-4 bg-gray-50 rounded-md">
-					<div class="font-medium text-gray-700 mb-3 text-xl">模板变量将在发送时替换成实际值：</div>
-					<div class="text-gray-600 space-y-3 text-lg">
+				<div class="mt-4 p-4 bg-[var(--form-log-bg)] rounded-md">
+					<div class="font-medium text-[color:var(--form-label)] mb-3 text-xl">模板变量将在发送时替换成实际值：</div>
+					<div class="text-color5 space-y-3 text-lg">
 						<div>
-							<code class="px-2 py-1 bg-gray-200 rounded text-lg font-mono">__subject__</code>：通知主题
+							<code class="px-2 py-1 bg-[var(--form-log-code-bg)] rounded text-lg font-mono">__subject__</code>：通知主题
 						</div>
 						<div>
-							<code class="px-2 py-1 bg-gray-200 rounded text-lg font-mono">__body__</code>：通知内容
+							<code class="px-2 py-1 bg-[var(--form-log-code-bg)] rounded text-lg font-mono">__body__</code>：通知内容
 						</div>
 					</div>
-					<div class="mt-4 pt-3 border-t border-gray-200">
+					<div class="mt-4 pt-3 border-t border-[var(--border-color-transparent)]">
 						<a
 							href="https://developer.work.weixin.qq.com/document/path/91770"
 							target="_blank"
-							class="hover:opacity-80 text-xl"
-							style="color: #20a50a"
+							class="text-xl"
+							style="color: var(--channel-help, #20a50a)"
 						>
 							📖 查看企业微信机器人消息格式教程
 						</a>

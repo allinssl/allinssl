@@ -1,5 +1,6 @@
 import { NButton, NFormItem, NSelect } from 'naive-ui'
-import { useForm, useFormHooks, useModal, useModalHooks } from '@baota/naive-ui/hooks'
+import { useForm, useFormHooks, useModalHooks } from '@baota/naive-ui/hooks'
+import { useDeployModal } from '@autoDeploy/appearance'
 import { useError } from '@baota/hooks/error'
 import { deepClone } from '@baota/utils/data'
 
@@ -47,7 +48,7 @@ export default defineComponent({
 
 		// 证书列表
 		const certList = ref<{ domains: string; label: string; value: string; id?: number }[]>([])
-		const openUpload = () => useModal({
+		const openUpload = () => useDeployModal({
 			title: '上传证书',
 			area: 600,
 			component: UploadCertForm,

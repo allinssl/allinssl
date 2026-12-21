@@ -6,7 +6,7 @@ import { useStore as useWorkflowViewStore } from '@autoDeploy/children/workflowV
 import { useNodeValidator } from '@components/FlowChart/lib/verify'
 import { useError } from '@baota/hooks/error'
 
-import type { BaseNodeData, BranchNodeData, FlowNodeProps, NodeNum, StartNodeConfig } from '@components/FlowChart/types'
+import type { BaseNodeData, FlowNodeProps, NodeNum, StartNodeConfig } from '@components/FlowChart/types'
 
 const message = useMessage()
 const {
@@ -19,87 +19,68 @@ const {
 	setShowAddNodeSelect,
 	addNode,
 	getAddNodeSelect,
-	resetFlowData,
 } = useStore()
 
-const { workflowData, addNewWorkflow, updateWorkflowData, resetWorkflowData } = useWorkflowViewStore()
+const { workflowData, workflowType, addNewWorkflow, updateWorkflowData, resetWorkflowData } = useWorkflowViewStore()
 const { handleError } = useError()
 
 /**
  * 流程图控制器
  * 用于处理流程图的业务逻辑和用户交互
- * @param {FlowNodeProps} props - 节点数据，可选
+ * @param props 进入编辑器时的节点数据
  */
-export const useController = (props: FlowNodeProps = { type: 'quick', node: flowData.value, isEdit: false }) => {
+export const useController = (props: FlowNodeProps) => {
 	// 使用store获取所有需要的方法和状态
 	const router = useRouter()
 	const route = useRoute()
-	const { startNodeSavedByUser } = useStore();
+	const saving = ref(false)
+	const { isRefreshNode, clearExcludeNodeSelectList } = useStore()
+	const isCreating = !props.isEdit && !route.query.isEdit
 
-  /**
-   * 生成开始节点的随机时间
-   * @param {any} childNode - 子节点配置
-   * @returns {any} 处理后的子节点配置
-   */
-  const generateStartNodeRandomTime = (childNode: any) => {
-    // 检查是否是开始节点
-    if (childNode.type === "start") {
-      if (startNodeSavedByUser.value) {
-        return childNode;
-      }
-      const config = childNode.config;
-      const hasUserSetTime =
-        config.hour !== undefined &&
-        config.minute !== undefined &&
-        !(config.hour === 1 && config.minute === 0);
-      if (!hasUserSetTime) {
-        const randomHour = Math.floor(Math.random() * 4) + 1;
-        const randomMinute = Math.floor(Math.random() * 12) * 5;
+	// 两种模板共用开始节点，只缓存它后面的步骤。空的自定义流程没有后续节点。
+	type Template = FlowNodeProps['type']
+	const steps: Record<Template, BaseNodeData['childNode']> = { quick: null, advanced: null }
+	const switchTemplate = (type: Template) => {
+		if (!isCreating || type === workflowType.value) return
+		const start = flowData.value.childNode
+		steps[workflowType.value] = start.childNode
+		start.childNode = steps[type]
+		selectedNodeId.value = null
+		isRefreshNode.value = null
+		clearExcludeNodeSelectList()
+		workflowType.value = type
+		router.replace({ query: { ...route.query, type } })
+	}
 
-        return {
-          ...childNode,
-          config: {
-            ...config,
-            hour: randomHour,
-            minute: randomMinute,
-          },
-        };
-      }
-    }
-    return childNode;
-  };
-
-	/**
-	 * 保存节点配置
-	 * 将当前选中节点的配置保存到流程图中
-	 */
-	const handleSaveConfig = () => {
+	/** 校验并保存工作流，失败时保留当前编辑内容。 */
+	const handleSaveConfig = async () => {
+		if (saving.value) return
 		const { validator } = useNodeValidator()
 		const res = validator.validateAll()
 		try {
 			if (res.valid && flowData.value.name) {
+				saving.value = true
+				const editorPath = route.path
 				const { active } = workflowData.value
 				const { id, name, childNode } = flowData.value
-				const processedChildNode = generateStartNodeRandomTime(childNode);
-        const { exec_type, ...exec_time } =
-          processedChildNode.config as unknown as StartNodeConfig;
-        const param = {
-          name,
-          active,
-          content: JSON.stringify(processedChildNode, (_key, value) => {
-            if (value?.type !== 'upload' || !value.config?.cert_id) return value;
-            const { cert, key, ...config } = value.config;
-            return { ...value, config };
-          }),
-          exec_type,
-          exec_time: JSON.stringify(exec_time || {}),
-        };
-				if (route.query.isEdit) {
-					updateWorkflowData({ id, ...param })
-				} else {
-					addNewWorkflow(param)
+				const { exec_type, ...exec_time } = childNode.config as unknown as StartNodeConfig
+				const param = {
+					name,
+					active,
+					content: JSON.stringify(childNode, (_key, value) => {
+						if (value?.type !== 'upload' || !value.config?.cert_id) return value
+						const { cert, key, ...config } = value.config
+						return { ...value, config }
+					}),
+					exec_type,
+					exec_time: JSON.stringify(exec_time || {}),
 				}
-				router.push('/auto-deploy')
+				// 返回列表会立即触发查询，必须等后端确认写入后再跳转。
+				const saved = route.query.isEdit
+					? await updateWorkflowData({ id, ...param })
+					: await addNewWorkflow(param)
+				if (saved && route.path === editorPath) await router.push('/auto-deploy')
+				return
 			} else if (!flowData.value.name) {
 				message.error('保存失败，请输入工作流名称')
 			}
@@ -114,6 +95,8 @@ export const useController = (props: FlowNodeProps = { type: 'quick', node: flow
 			}
 		} catch (error) {
 			handleError(error).default($t('t_12_1745457489076'))
+		} finally {
+			saving.value = false
 		}
 	}
 
@@ -146,17 +129,29 @@ export const useController = (props: FlowNodeProps = { type: 'quick', node: flow
 	 * 初始化流程图数据
 	 */
 	const initData = () => {
-		console.log(props.node, 'init')
-		resetFlowData()
 		resetWorkflowData()
-		// 如果传入了节点数据，使用传入的数据
 		if (props.isEdit && props.node) {
-			console.log(props.node, 'edit')
 			updateFlowData(props.node)
-		} else if (props.type === 'quick') {
-			initFlowData() // 否则使用默认数据初始化
-		} else if (props.type === 'advanced') {
-			updateFlowData(props.node)
+			return
+		}
+
+		initFlowData()
+		if (!isCreating) return
+
+		const start = flowData.value.childNode
+		steps.quick = start.childNode
+		const type = (route.query.type ?? props.type) === 'advanced' ? 'advanced' : 'quick'
+		workflowType.value = type
+		start.childNode = steps[type]
+
+		// 只在新建时分配一次默认执行时间，切换模板和保存都沿用开始节点的配置。
+		const { hour, minute } = start.config ?? {}
+		if (start.type === 'start' && (hour === undefined || minute === undefined || (hour === 1 && minute === 0))) {
+			start.config = {
+				...start.config,
+				hour: Math.floor(Math.random() * 4) + 1,
+				minute: Math.floor(Math.random() * 12) * 5,
+			}
 		}
 	}
 
@@ -174,6 +169,10 @@ export const useController = (props: FlowNodeProps = { type: 'quick', node: flow
 	return {
 		flowData,
 		selectedNodeId,
+		isCreating,
+		workflowType,
+		switchTemplate,
+		saving,
 		handleSaveConfig,
 		handleZoom,
 		handleRun,

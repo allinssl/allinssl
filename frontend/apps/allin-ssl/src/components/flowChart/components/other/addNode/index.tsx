@@ -1,7 +1,6 @@
 import { useAddNodeController } from '@components/FlowChart/useController'
 import SvgIcon from '@components/SvgIcon'
 import styles from './index.module.css'
-import { useTheme } from "@baota/naive-ui/theme";
 
 import type {
 	NodeIcon,
@@ -42,7 +41,6 @@ export default defineComponent({
 		} = useAddNodeController()
 
 		const config = ref<BaseRenderNodeOptions<BaseNodeData | BranchNodeData>>() // 节点配置
-		const { isDark } = useTheme();
 		watch(
 			() => props.node.type,
 			(newVal) => {
@@ -61,7 +59,7 @@ export default defineComponent({
           <SvgIcon
             icon="plus"
             class={styles.addBtnIcon}
-            color={isDark.value ? "#000" : "#FFFFFF"}
+            color="currentColor"
           />
           {isShowAddNodeSelect.value && (
             <ul
@@ -89,7 +87,7 @@ export default defineComponent({
                       <SvgIcon
                         icon={"flow-" + item.icon.name}
                         class={styles.addSelectItemIcon}
-                        color={item.selected ? "#FFFFFF" : item.icon.color}
+                        color={item.selected ? "currentColor" : item.icon.color}
                       />
                       <div class={styles.addSelectItemTitle}>
                         {item.title.name}

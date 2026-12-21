@@ -34,12 +34,10 @@ const baseOptions = <T extends BaseNodeData>(
   const defaultOptions: BaseRenderNodeOptions<T> = {
     title: {
       name: "", // 节点标题
-      color: "#FFFFFF", // 节点标题颜色
-      bgColor: "#3CB371", // 节点标题背景颜色
     },
     icon: {
       name: "", // 节点图标
-      color: "#3CB371", // 节点图标颜色
+      color: "var(--n-primary-color)", // 节点图标颜色
     },
     operateNode: {
       add: true, // 节点是否可以追加

@@ -5,6 +5,18 @@ import { $t } from '@locales/index'
 import type { FlowNode } from '@components/FlowChart/types'
 import type { AddWorkflowParams, UpdateWorkflowParams } from '@/types/workflow'
 
+const createCustomWorkflow = (): FlowNode => ({
+	id: '',
+	name: '',
+	childNode: {
+		id: 'start-1',
+		name: '开始',
+		type: 'start',
+		config: { exec_type: 'manual' },
+		childNode: null,
+	},
+})
+
 export const useWorkEditViewStore = defineStore('work-edit-view-store', () => {
 	const { handleError } = useError()
 	const isEdit = ref(false) // 是否编辑
@@ -22,19 +34,7 @@ export const useWorkEditViewStore = defineStore('work-edit-view-store', () => {
 	const workflowType = ref<'quick' | 'advanced'>('quick')
 
 	// 工作流默认节点数据
-	const workDefalutNodeData = ref<FlowNode>({
-		id: '',
-		name: '',
-		childNode: {
-			id: 'start-1',
-			name: '开始',
-			type: 'start',
-			config: {
-				exec_type: 'manual',
-			},
-			childNode: null,
-		},
-	})
+	const workDefalutNodeData = ref(createCustomWorkflow())
 
 	/**
 	 * @description 重置工作流数据
@@ -47,19 +47,7 @@ export const useWorkEditViewStore = defineStore('work-edit-view-store', () => {
 			active: '1',
 			exec_type: 'manual',
 		}
-		workDefalutNodeData.value = {
-			id: '',
-			name: '',
-			childNode: {
-				id: 'start-1',
-				name: '开始',
-				type: 'start',
-				config: {
-					exec_type: 'manual',
-				},
-				childNode: null,
-			},
-		}
+		workDefalutNodeData.value = createCustomWorkflow()
 		workflowType.value = 'quick'
 		isEdit.value = false
 	}
@@ -69,29 +57,26 @@ export const useWorkEditViewStore = defineStore('work-edit-view-store', () => {
 	 * @param {AddWorkflowParams} params - 工作流参数
 	 * @returns {Promise<boolean>} 是否添加成功
 	 */
-	const addNewWorkflow = async (params: AddWorkflowParams) => {
+	const addNewWorkflow = async (params: AddWorkflowParams): Promise<boolean> => {
 		try {
 			const { message, fetch } = addWorkflow(params)
 			message.value = true
-			await fetch()
+			return (await fetch())?.status === true
 		} catch (error) {
 			handleError(error).default($t('t_10_1745457486451'))
+			return false
 		}
 	}
 
-	/**
-	 * 设置工作流运行方式
-	 * @description 设置工作流运行方式
-	 * @param {number} id - 工作流ID
-	 * @param {number} execType - 运行方式
-	 */
-	const updateWorkflowData = async (param: UpdateWorkflowParams) => {
+	/** 保存已有工作流，成功后才允许编辑器返回列表。 */
+	const updateWorkflowData = async (param: UpdateWorkflowParams): Promise<boolean> => {
 		try {
 			const { message, fetch } = updateWorkflow(param)
 			message.value = true
-			await fetch()
+			return (await fetch())?.status === true
 		} catch (error) {
 			handleError(error).default($t('t_11_1745457488256'))
+			return false
 		}
 	}
 	return {

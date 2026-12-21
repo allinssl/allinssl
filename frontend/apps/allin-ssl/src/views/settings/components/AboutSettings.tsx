@@ -1,6 +1,9 @@
+import { inject } from 'vue'
 import { NCard, NSpace, NDescriptions, NDescriptionsItem, NIcon, NButton, NBadge, NAlert } from 'naive-ui'
 import { $t } from '@locales/index'
 import { LogoGithub } from '@vicons/ionicons5'
+import { useMediaQuery } from '@vueuse/core'
+import { settingsTabKey } from '../sections'
 import { getVersion } from '@api/setting'
 import type { VersionData } from '@/types/setting'
 import styles from './index.module.css'
@@ -10,6 +13,8 @@ import styles from './index.module.css'
 export default defineComponent({
 	name: 'AboutSettings',
 	setup() {
+		const activeTab = inject(settingsTabKey)
+		const narrow = useMediaQuery('(max-width: 640px)')
 		// 版本检查相关状态
 		const versionData = ref<VersionData | null>(null)
 		const hasUpdate = ref(false)
@@ -48,7 +53,7 @@ export default defineComponent({
 						<h2 class={`${styles.sectionTitle} ml-2 text-[1.8rem] font-semibold`}>版本信息</h2>
 					</div>
 					<NSpace vertical size={24}>
-						<NDescriptions bordered>
+						<NDescriptions bordered column={activeTab?.value && narrow.value ? 1 : undefined}>
 							<NDescriptionsItem label={$t('t_5_1745833933241')}>
 								<div class="flex items-center space-x-[1.2rem]">
 									<span class="text-[2.0rem] font-medium">{versionData.value && versionData.value.version}</span>
@@ -68,11 +73,13 @@ export default defineComponent({
 							</NDescriptionsItem>
 							<NDescriptionsItem label={$t('t_29_1746667589773')}>
 								<div class="flex items-center space-x-2 h-[3.2rem]">
-									<NIcon size="20" class="text-gray-600">
+									<NIcon size="20" class="text-color5">
 										<LogoGithub />
 									</NIcon>
-									<NButton text onClick={goToGitHub} type="primary">
-										https://github.com/allinssl/allinssl
+									<NButton text onClick={goToGitHub} type="primary" style={activeTab?.value ? { minWidth: 0 } : undefined}>
+										{activeTab?.value && narrow.value
+											? <span class="whitespace-normal break-all text-left">https://github.com/allinssl/allinssl</span>
+											: 'https://github.com/allinssl/allinssl'}
 									</NButton>
 								</div>
 							</NDescriptionsItem>

@@ -1,5 +1,4 @@
-import { NButton, NIcon, NInput } from 'naive-ui'
-import { useTheme } from "@baota/naive-ui/theme";
+import { NButton, NIcon, NInput, NRadioButton, NRadioGroup } from 'naive-ui'
 import { SaveOutlined, ArrowLeftOutlined, ReloadOutlined } from "@vicons/antd";
 import { $t } from '@locales/index'
 import SvgIcon from '@components/SvgIcon'
@@ -36,19 +35,28 @@ export default defineComponent({
     },
   },
   setup(props: FlowNodeProps, { slots }) {
-	const { isDark } = useTheme()
     const cssVars = useThemeCssVar([
       "borderColor",
       "dividerColor",
       "textColor1",
       "textColor2",
+      "textColor3",
       "primaryColor",
       "primaryColorHover",
       "bodyColor",
+      "cardColor",
+      "iconColor",
+      "hoverColor",
+      "successColor",
+      "errorColor",
+      "boxShadow1",
+      "fontFamily",
+      "fontWeightStrong",
+      "fontSize",
     ]);
-    const { flowData, selectedNodeId, flowZoom, resetFlowData, setZoomValue } =
+    const { flowData, flowZoom, resetFlowData, setZoomValue } =
       useStore();
-    const { initData, handleSaveConfig, handleZoom, goBack } = useController({
+    const { initData, handleSaveConfig, saving, handleZoom, goBack, isCreating, workflowType, switchTemplate } = useController({
       type: props?.type,
       node: props?.node,
       isEdit: props?.isEdit,
@@ -165,6 +173,7 @@ export default defineComponent({
 
     // 提供任务节点组件映射给后代组件使用
     provide("taskComponents", props.taskComponents);
+    provide("switchableWorkflow", isCreating);
 
     onMounted(() => {
       initData();
@@ -197,33 +206,47 @@ export default defineComponent({
         wheelTimeout = null;
       }
     });
-    const zoomIconColor = computed(() =>
-      isDark.value ? "#ffffff" : "#5a5e66"
-    );
 
     return () => (
       <div class="flex flex-col w-full h-full" style={cssVars.value}>
-        <div class="w-full h-[6rem] px-[2rem] mb-[2rem] rounded-lg flex items-center gap-2 justify-between">
+        <div class={[
+          "w-full mb-[2rem] rounded-lg items-center",
+          isCreating ? styles.creationToolbar : "h-[6rem] px-[2rem] flex gap-2 justify-between",
+        ]}>
           <div class="flex items-center">
-            <NButton class="gradient-default-btn" onClick={goBack}>
+            <NButton onClick={goBack} disabled={saving.value}>
               <NIcon class="mr-1">
                 <ArrowLeftOutlined />
               </NIcon>
               {$t("t_0_1744861190562")}
             </NButton>
+            {isCreating && (
+              <NRadioGroup
+                name="workflow-template"
+                disabled={saving.value}
+                aria-label={$t("t_0_1745474945127")}
+                value={workflowType.value}
+                onUpdateValue={switchTemplate}
+              >
+                <NRadioButton value="quick">{$t("t_workflow_quick_create")}</NRadioButton>
+                <NRadioButton value="advanced">{$t("t_workflow_custom")}</NRadioButton>
+              </NRadioGroup>
+            )}
           </div>
-          <div class="flex items-center ml-[.5rem]">
+          <div class={["flex items-center", !isCreating && "ml-[.5rem]"]}>
             <NInput
               v-model:value={flowData.value.name}
+              disabled={saving.value}
               placeholder={$t("t_0_1745490735213")}
-              class="!w-[30rem] !border-none !bg-[var(--workflow-header-input-bg)]"
+              class="!w-[30rem] !border-none"
             />
           </div>
           <div class="flex items-center gap-2">
             <NButton
-              type={isDark.value ? "tertiary" : "primary"}
+              type="primary"
               onClick={handleSaveConfig}
-              disabled={!selectedNodeId}
+              loading={saving.value}
+              disabled={saving.value}
             >
               <NIcon class="mr-1">
                 <SaveOutlined />
@@ -260,50 +283,24 @@ export default defineComponent({
           </div>
         </div>
         {/*  缩放控制区 */}
-        <div class={[styles.flowZoom, isDark.value ? styles.flowZoomDark : ""]}>
-          <div
-            class={[
-              styles.flowZoomIcon,
-              isDark.value ? styles.flowZoomIconDark : "",
-            ]}
-            onClick={() => handleZoom(1)}
-          >
+        <div class={styles.flowZoom}>
+          <div class={styles.flowZoomIcon} onClick={() => handleZoom(1)}>
             <SvgIcon
               icon="subtract"
               class={`${flowZoom.value === 50 ? styles.disabled : ""}`}
-              color={zoomIconColor.value}
+              color="currentColor"
             />
           </div>
-          <div
-            class={[
-              styles.flowZoomValue,
-              isDark.value ? styles.flowZoomValueDark : "",
-            ]}
-          >
-            {flowZoom.value}%
-          </div>
-          <div
-            class={[
-              styles.flowZoomIcon,
-              isDark.value ? styles.flowZoomIconDark : "",
-            ]}
-            onClick={() => handleZoom(2)}
-          >
+          <div class={styles.flowZoomValue}>{flowZoom.value}%</div>
+          <div class={styles.flowZoomIcon} onClick={() => handleZoom(2)}>
             <SvgIcon
               icon="plus"
               class={`${flowZoom.value === 300 ? styles.disabled : ""}`}
-              color={zoomIconColor.value}
+              color="currentColor"
             />
           </div>
-          <div
-            class={[
-              styles.flowZoomIcon,
-              isDark.value ? styles.flowZoomIconDark : "",
-            ]}
-            onClick={handleReset}
-            title="重置视图"
-          >
-            <NIcon size="16" color={zoomIconColor.value}>
+          <div class={styles.flowZoomIcon} onClick={handleReset} title="重置视图">
+            <NIcon size="16" color="currentColor">
               <ReloadOutlined />
             </NIcon>
           </div>

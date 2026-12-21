@@ -5,6 +5,7 @@ import { CloudUploadOutline, DocumentOutline, DownloadOutline, CheckmarkCircleOu
 import { $t } from '@locales/index'
 import { useMessage } from '@baota/naive-ui/hooks'
 import { useError } from '@baota/hooks/error'
+import styles from '../index.module.css'
 
 import type { UploadFileInfo } from 'naive-ui'
 import type { SupportedFileType, FileUploadStatus } from '@/types/monitor'
@@ -227,7 +228,7 @@ export default defineComponent({
 		})
 
 		return () => (
-			<div class="import-monitor-modal">
+			<div class={styles.modal}>
 				<NTabs value={activeTab.value} onUpdateValue={(value) => (activeTab.value = value as 'import' | 'template')}>
 					{/* 文件导入标签页 */}
 					<NTabPane name="import" tab={$t('t_11_1752724141334')}>
@@ -241,10 +242,10 @@ export default defineComponent({
 								>
 									<NUploadDragger class="min-h-[200px]">
 										<div class="text-center">
-											<NIcon size={48} class={`mb-4 ${uploadStatus.value.success ? 'text-green-500' : 'text-primary'}`}>
+											<NIcon size={48} class={['mb-4', uploadStatus.value.success ? styles.success : styles.icon]}>
 												{uploadStatus.value.success ? <CheckmarkCircleOutline /> : <CloudUploadOutline />}
 											</NIcon>
-											<NText class="text-lg block mb-2">{uploadTipText.value}</NText>
+											<NText class={['text-lg block mb-2', uploadStatus.value.error && styles.error]}>{uploadTipText.value}</NText>
 											<NText depth="3" class="text-lg">
 												{selectedFile.value ? '点击重新选择文件或拖拽新文件到此区域' : $t('t_13_1752724148548')}
 											</NText>
@@ -255,10 +256,10 @@ export default defineComponent({
 								{/* 上传进度条 */}
 								{uploadStatus.value.uploading && (
 									<div class="mt-4">
-										<NText class="text-xl text-color5 mb-2">上传进度: {uploadStatus.value.progress}%</NText>
-										<div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+										<NText class={['text-xl mb-2', styles.progressText]}>上传进度: {uploadStatus.value.progress}%</NText>
+										<div class={['w-full rounded-full h-2 mt-2', styles.track]}>
 											<div
-												class="monitor-upload-progress-bar bg-[var(--monitor-upload-progress-bar-bg)] h-2 rounded-full transition-all duration-300"
+												class="bg-[var(--app-primary)] h-2 rounded-full transition-all duration-300"
 												style={{ width: `${uploadStatus.value.progress}%` }}
 											></div>
 										</div>
@@ -279,7 +280,6 @@ export default defineComponent({
 									)}
 									<NButton
 										type="primary"
-										class="gradient-primary-btn"
 										size="large"
 										loading={uploadStatus.value.uploading}
 										disabled={!canUpload.value}
@@ -325,9 +325,9 @@ export default defineComponent({
 
 								<NSpace vertical size="large">
 									{supportedFormats.map((format) => (
-										<div key={format} class="flex items-center justify-between p-4 border border-[var(--border-color-transparent)] bg-[var(--content-bg-base)] rounded-lg">
+										<div key={format} class={['flex items-center justify-between p-4 border rounded-lg', styles.template]}>
 											<div class="flex items-center">
-												<NIcon size={24} class="mr-3 text-primary">
+												<NIcon size={24} class={['mr-3', styles.icon]}>
 													<DocumentOutline />
 												</NIcon>
 												<div>
@@ -342,7 +342,6 @@ export default defineComponent({
 											<NButton
 												type="primary"
 												size="small"
-												class="gradient-primary-btn"
 												onClick={() => handleDownloadTemplate(format)}
 												v-slots={{
 													icon: () => (

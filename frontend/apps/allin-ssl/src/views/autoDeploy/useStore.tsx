@@ -33,18 +33,6 @@ const { handleError } = useError()
 export const useWorkflowStore = defineStore('workflow-store', () => {
 	// 刷新表格
 	const refreshTable = ref(false)
-	const isEditWorkFlow = ref(false) // 是否编辑工作流
-	// 表单数据
-	const workflowFormData = ref({
-		name: '',
-		templateType: 'quick',
-	})
-
-	// 模板选项
-	const workflowTemplateOptions = ref([
-		{ label: '快速部署模板', value: 'quick', description: '快速上线应用，简化流程' },
-		{ label: '高级自定义模板', value: 'advanced', description: '完全自定义的部署流程' },
-	])
 
 	// CA授权管理相关数据
 	// ACME账户表单数据
@@ -292,9 +280,6 @@ export const useWorkflowStore = defineStore('workflow-store', () => {
 	return {
 		// 状态
 		refreshTable,
-		isEditWorkFlow,
-		workflowFormData,
-		workflowTemplateOptions,
 		caFormData,
 
 		// 方法

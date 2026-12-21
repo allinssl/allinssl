@@ -1,4 +1,4 @@
-import { defineStore, storeToRefs } from 'pinia'
+import { defineStore } from 'pinia'
 import { getCertList, uploadCert, deleteCert } from '@/api/cert'
 import { useError } from '@baota/hooks/error'
 import { $t } from '@locales/index'
@@ -13,30 +13,23 @@ const { handleError } = useError()
  * @description 用于管理证书相关的状态和操作，包括证书列表、上传、下载等
  */
 export const useCertManageStore = defineStore('cert-manage-store', () => {
-	// -------------------- 状态定义 --------------------
-	// 上传证书表单
-	const uploadForm = ref<UploadCertParams>({
-		cert: '',
-		key: '',
-	})
-
-	// -------------------- 工具方法 --------------------
 	/**
 	 * 获取证书列表
 	 * @description 根据分页参数获取证书列表数据
 	 * @param {CertListParams} params - 查询参数
 	 * @returns {Promise<TableResponse<T>>} 返回列表数据和总数
 	 */
-	const fetchCertList = async <T = CertItem,>(params: CertListParams): Promise<TableResponse<T>> => {
+	const fetchCertList = async <T = CertItem,>(params: CertListParams): Promise<TableResponse<T> & { failed: boolean }> => {
 		try {
-			const { data, count } = await getCertList(params).fetch()
+			const result = await getCertList(params).fetch()
 			return {
-				list: (data || []) as T[],
-				total: count,
+				list: (result?.data || []) as T[],
+				total: result?.count ?? 0,
+				failed: !result?.status,
 			}
 		} catch (error) {
 			handleError(error)
-			return { list: [] as T[], total: 0 }
+			return { list: [] as T[], total: 0, failed: true }
 		}
 	}
 
@@ -63,13 +56,14 @@ export const useCertManageStore = defineStore('cert-manage-store', () => {
 	 * @param {UploadCertParams} params - 上传证书参数
 	 * @returns {Promise<boolean>} 是否上传成功
 	 */
-	const uploadNewCert = async (params: UploadCertParams) => {
+	const uploadNewCert = async (params: UploadCertParams, notify = true) => {
 		try {
 			const { message, fetch } = uploadCert(params)
-			message.value = true
-			await fetch()
+			message.value = notify
+			return (await fetch())?.status
 		} catch (error) {
 			handleError(error)
+			return false
 		}
 	}
 
@@ -79,63 +73,23 @@ export const useCertManageStore = defineStore('cert-manage-store', () => {
 	 * @param {number} id - 证书ID
 	 * @returns {Promise<boolean>} 是否删除成功
 	 */
-	const deleteExistingCert = async (id: string) => {
+	const deleteExistingCert = async (id: string, notify = true) => {
 		try {
 			const { message, fetch } = deleteCert({ id })
-			message.value = true
-			await fetch()
+			message.value = notify
+			return (await fetch())?.status
 		} catch (error) {
 			handleError(error)
-		}
-	}
-
-	/**
-	 * 批量删除证书
-	 * @description 批量删除指定ID的证书
-	 * @param {string[]} ids - 证书ID数组
-	 * @returns {Promise<void>}
-	 */
-	const deleteBatchCerts = async (ids: any) => {
-		try {
-			const ids_param = ids.join(',')
-			const { message, fetch } = deleteCert({ id: ids_param })
-			message.value = true
-			await fetch()
-		} catch (error) {
-			handleError(error)
-			throw error
-		}
-	}
-
-	/**
-	 * @description 重置上传证书表单
-	 */
-	const resetUploadForm = () => {
-		uploadForm.value = {
-			cert: '',
-			key: '',
+			return false
 		}
 	}
 
 	return {
-		// 状态
-		uploadForm,
-		// 方法
 		fetchCertList,
 		downloadExistingCert,
 		uploadNewCert,
 		deleteExistingCert,
-		deleteBatchCerts,
-		resetUploadForm,
 	}
 })
 
-/**
- * 组合式 API 使用 Store
- * @description 提供对证书管理 Store 的访问，并返回响应式引用
- * @returns {Object} 包含所有 store 状态和方法的对象
- */
-export const useStore = () => {
-	const store = useCertManageStore()
-	return { ...store, ...storeToRefs(store) }
-}
+export const useStore = useCertManageStore

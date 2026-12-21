@@ -1,3 +1,4 @@
+import { inject } from "vue";
 import { NCard, NIcon } from "naive-ui";
 import {
   SettingFilled,
@@ -6,6 +7,7 @@ import {
 } from "@vicons/antd";
 
 import { useStore } from "./useStore";
+import { settingsTabKey } from "./sections";
 import { useController } from "./useController";
 import BaseComponent from "@components/BaseLayout";
 import GeneralSettings from "./components/GeneralSettings";
@@ -18,6 +20,7 @@ import AboutSettings from "./components/AboutSettings";
 export default defineComponent({
   name: "Settings",
   setup() {
+    const activeTab = inject(settingsTabKey);
     const { tabOptions } = useStore();
     const { fetchAllSettings } = useController();
 
@@ -41,36 +44,36 @@ export default defineComponent({
           <BaseComponent
             v-slots={{
               content: () => (
-                <div class="w-full space-y-6">
+                <div class={["w-full", !activeTab?.value && "space-y-6"]}>
                   {/* 常用设置 */}
-                  <NCard>
+                  <NCard v-show={!activeTab?.value || activeTab.value === "general"}>
                     <div>
-                      <div class="flex items-center mb-6">
+                      {!activeTab?.value && <div class="flex items-center mb-6">
                         {renderIcon("SettingFilled")}
                         <h2 class="ml-2 text-[1.8rem] font-semibold">
                           {tabOptions.value[0]?.title || "常用设置"}
                         </h2>
-                      </div>
+                      </div>}
                       <GeneralSettings />
                     </div>
                   </NCard>
 
                   {/* 告警通知 */}
-				  <div>
-					<NotificationSettings
+                  <div v-show={!activeTab?.value || activeTab.value === "notification"}>
+                    <NotificationSettings
                       title={tabOptions.value[1]?.title || "告警通知"}
                     />
-				  </div>
+                  </div>
 
                   {/* 关于我们 */}
-                  <NCard>
-                    <div class="p-6">
-                      <div class="flex items-center mb-6">
+                  <NCard v-show={!activeTab?.value || activeTab.value === "about"}>
+                    <div class={activeTab?.value ? undefined : "p-6"}>
+                      {!activeTab?.value && <div class="flex items-center mb-6">
                         {renderIcon("InfoCircleFilled")}
                         <h2 class="ml-2 text-[1.8rem] font-semibold">
                           {tabOptions.value[2]?.title || "关于我们"}
                         </h2>
-                      </div>
+                      </div>}
                       <AboutSettings />
                     </div>
                   </NCard>

@@ -355,7 +355,7 @@ func WorkflowCreateLeafCert(params map[string]any, logger *public.Logger) (map[s
 		return nil, err
 	}
 	if len(issuers) == 0 {
-		return nil, fmt.Errorf("issuer with id %d not found", caId)
+		return nil, fmt.Errorf("issuer with id %v not found", caId)
 	}
 	issuer := issuers[0]
 	if issuer["root_id"] == "" || issuer["root_id"] == nil {

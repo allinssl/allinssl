@@ -4,7 +4,6 @@ import type { Component } from 'vue'
 import FlowChart from "@components/FlowChart";
 import { useStore } from "@autoDeploy/children/workflowView/useStore";
 import { useController } from "./useController";
-import { useStore as useFlowStore } from "@components/FlowChart/useStore";
 import PluginNode from "@workflowView/lib/PluginNode";
 /**
  * @description 工作流视图主组件，负责加载和渲染流程图。
@@ -14,7 +13,6 @@ export default defineComponent({
   setup() {
     const { init } = useController();
     const { workflowType, workDefalutNodeData, isEdit } = useStore();
-    const { resetStartNodeSavedState } = useFlowStore();
 
     // 使用import.meta.glob一次性加载所有节点组件
     const modules = import.meta.glob("./node/*/index.tsx", { eager: true });
@@ -46,11 +44,6 @@ export default defineComponent({
 
     // 初始化数据
     onMounted(init);
-
-    // 组件销毁时重置开始节点保存状态
-    onUnmounted(() => {
-      resetStartNodeSavedState();
-    });
 
     return () => (
       <FlowChart

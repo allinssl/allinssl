@@ -1,19 +1,17 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { FormRules, NButton, NSpace, NSwitch, NText, NDivider, type DataTableColumns } from 'naive-ui'
-import { useTheme } from "@baota/naive-ui/theme";
 
 // 钩子和工具
 import {
 	useModal,
-	useTable,
 	useDialog,
 	useModalHooks,
 	useForm,
 	useFormHooks,
 	useLoadingMask,
-	useSearch,
 } from '@baota/naive-ui/hooks'
+import { useListSearch, useListTable } from '@components/ListControls'
 import { useError } from '@baota/hooks/error'
 import { isDomain, isPort, isIp } from '@baota/utils/business'
 import { $t } from '@locales/index'
@@ -24,7 +22,8 @@ import { useStore as useLayoutStore } from '@layout/useStore'
 import MonitorForm from './components/AddMonitorModel'
 import ImportMonitorModal from './components/ImportMonitorModal'
 import NotifyProviderMultiSelect from '@components/notifyProviderMultiSelect'
-import TypeIcon from '@components/TypeIcon'
+import TypeIcon from '@components/typeIcon'
+import styles from './index.module.css'
 
 // 类型导入
 import type { Ref, ComputedRef } from 'vue'
@@ -40,10 +39,10 @@ import type {
  */
 interface MonitorControllerExposes {
 	// 表格相关
-	TableComponent: ReturnType<typeof useTable>['TableComponent']
-	PageComponent: ReturnType<typeof useTable>['PageComponent']
-	ColumnSettingsComponent: ReturnType<typeof useTable>['ColumnSettingsComponent']
-	SearchComponent: ReturnType<typeof useSearch>['SearchComponent']
+	TableComponent: ReturnType<typeof useListTable>['TableComponent']
+	PageComponent: ReturnType<typeof useListTable>['PageComponent']
+	ColumnSettingsComponent: ReturnType<typeof useListTable>['ColumnSettingsComponent']
+	SearchComponent: ReturnType<typeof useListSearch>['SearchComponent']
 	loading: Ref<boolean>
 	checkedRowKeysRef: Ref<string[]>
 	handleBatchDelete: () => void
@@ -77,7 +76,6 @@ const { notifyProvider, fetchNotifyProvider } = useLayoutStore()
 // 错误处理
 const { handleError } = useError()
 
-const { isDark } = useTheme()
 /**
  * 验证域名（或IP）+端口格式
  * @param value - 要验证的值
@@ -139,7 +137,7 @@ export const useController = (): MonitorControllerExposes => {
 						href={`https://${row.target}`}
 						target="_blank"
 						rel="noopener noreferrer"
-						style="color: var(--color-text-primary-success); text-decoration: var(--table-link-type);"
+						style="color: var(--app-primary); text-decoration: none;"
 					>
 						{row.target}
 					</a>
@@ -163,6 +161,7 @@ export const useController = (): MonitorControllerExposes => {
 			title: $t('t_16_1745289354902'),
 			key: 'valid',
 			width: 100,
+			cellProps: (row) => ({ class: row.valid === 1 ? styles.success : styles.error }),
 			render: (row: SiteMonitorItem) => {
 				return row.valid === 1 ? '有效' : '无效'
 			},
@@ -224,13 +223,22 @@ export const useController = (): MonitorControllerExposes => {
 
 				// 如果没有通知类型，显示占位符
 				if (!reportTypes || (Array.isArray(reportTypes) && reportTypes.length === 0)) {
-					return <span style="color: var(--n-text-color-disabled); font-size: 12px;">-</span>
+					return <span class={styles.hint} style="font-size: 12px;">-</span>
 				}
 
-				return <NSpace size="small">{reportTypes.map((value) => {
-					const account = notifyProvider.value.find((item) => item.value === value)
-					return <span key={value}><TypeIcon icon={account?.type || value} text={!account} class={isDark.value ? 'rounded-full' : ''} />{account && <span class="ml-1">{account.label}</span>}</span>
-				})}</NSpace>
+				return (
+					<NSpace size="small">
+						{reportTypes.map((value) => {
+							const account = notifyProvider.value.find((item) => item.value === value)
+							return (
+								<span key={value}>
+									<TypeIcon icon={account?.type || value} text={!account} />
+									{account && <span class="ml-1">{account.label}</span>}
+								</span>
+							)
+						})}
+					</NSpace>
+				)
 			},
 		},
 		{
@@ -252,42 +260,19 @@ export const useController = (): MonitorControllerExposes => {
 			width: 200,
 			fixed: 'right' as const,
 			align: 'right',
-			render: (row: SiteMonitorItem) => {
-				return (
-          <NSpace justify="end">
-            <NButton
-              size="tiny"
-              strong
-              secondary
-              type="info"
-              class="table-action-btn"
-              onClick={() => openDetailPage(row)}
-            >
-              详情
-            </NButton>
-            <NButton
-              size="tiny"
-              strong
-              secondary
-              type="primary"
-              class="table-action-btn"
-              onClick={() => openEditForm(row)}
-            >
-              {$t("t_11_1745215915429")}
-            </NButton>
-            <NButton
-              size="tiny"
-              strong
-              secondary
-              type="error"
-              class="table-action-btn-danger"
-              onClick={() => confirmDelete(row)}
-            >
-              {$t("t_12_1745215914312")}
-            </NButton>
-          </NSpace>
-        );
-			},
+			render: (row: SiteMonitorItem) => (
+				<NSpace justify="end">
+					<NButton size="tiny" strong secondary type="info" onClick={() => openDetailPage(row)}>
+						详情
+					</NButton>
+					<NButton size="tiny" strong secondary type="primary" onClick={() => openEditForm(row)}>
+						{$t('t_11_1745215915429')}
+					</NButton>
+					<NButton size="tiny" strong secondary type="error" onClick={() => confirmDelete(row)}>
+						{$t('t_12_1745215914312')}
+					</NButton>
+				</NSpace>
+			),
 		},
 	]
 
@@ -295,7 +280,7 @@ export const useController = (): MonitorControllerExposes => {
 	 * 表格实例
 	 * @description 创建表格实例并管理相关状态
 	 */
-	const { TableComponent, PageComponent, ColumnSettingsComponent, loading, param, fetch } = useTable<
+	const { TableComponent, PageComponent, ColumnSettingsComponent, loading, param, fetch } = useListTable<
 		SiteMonitorItem,
 		SiteMonitorListParams
 	>({
@@ -308,7 +293,7 @@ export const useController = (): MonitorControllerExposes => {
 	})
 
 	// 搜索实例
-	const { SearchComponent } = useSearch({
+	const { SearchComponent } = useListSearch({
 		onSearch: (value) => {
 			param.value.search = value
 			fetch()
@@ -470,10 +455,10 @@ export const useMonitorFormController = (data: UpdateSiteMonitorParams | null = 
 	 */
 	const createGroupTitle = (title: string) => {
 		return useFormCustom(() => (
-      <NDivider style="margin: 12px 0 8px 0;">
-        <span class="font-[var(--form-divider-title-weight)]">{title}</span>
-      </NDivider>
-    ));
+			<NDivider style="margin: 12px 0 8px 0;">
+				<span class="font-medium">{title}</span>
+			</NDivider>
+		))
 	}
 
 	/**
@@ -535,7 +520,8 @@ export const useMonitorFormController = (data: UpdateSiteMonitorParams | null = 
 			return (
 				<NText
 					depth="3"
-					style="font-size: 12px; margin-top: -8px; margin-bottom: 8px; display: block; color: var(--n-text-color-disabled);"
+					class={styles.hint}
+					style="font-size: 12px; margin-top: -8px; margin-bottom: 8px; display: block;"
 				>
 					系统将在证书到期前 {advanceDay} 天开始发送提醒通知
 				</NText>

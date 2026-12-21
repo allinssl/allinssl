@@ -23,8 +23,8 @@ export default defineComponent({
 			<BaseComponent
 				v-slots={{
 					headerLeft: () => (
-						<NButton class="gradient-primary-btn" type="primary" onClick={handleOpenAddForm} >
-							<PlusOutlined class="text-[var(--text-color-3)] mr-1" />
+						<NButton type="primary" onClick={handleOpenAddForm}>
+							<PlusOutlined class="text-[var(--app-on-primary)] mr-1" />
 							<span>{$t('t_4_1747903685371')}</span>
 						</NButton>
 					),

@@ -1,9 +1,17 @@
-import { computed, ref, effectScope, onScopeDispose, watch } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
+import { computed, ref, shallowRef, effectScope, onScopeDispose, watch } from 'vue'
+import { createGlobalState, useLocalStorage, usePreferredDark } from '@vueuse/core'
 import { darkTheme, lightTheme, useThemeVars } from 'naive-ui'
 import themes from './model'
 
 import type { ThemeName, ThemeItemProps, ThemeTemplate } from './types'
+
+// 主应用和独立创建的弹窗、消息等共用项目主题。未注册时仍使用包内预设。
+type ProjectThemes = Partial<Record<ThemeName, ThemeTemplate['themeOverrides']>>
+const projectThemes = shallowRef<ProjectThemes>({})
+
+export function setProjectThemes(themes: ProjectThemes) {
+	projectThemes.value = themes
+}
 
 // 驼峰命名转中划线命名的缓存
 const camelToKebabCache = new Map<string, string>()
@@ -31,34 +39,32 @@ const camelToKebabCase = (str: string): string => {
  * @param {ThemeName} name 初始主题名称
  * @returns 主题状态和方法
  */
-export const useTheme = (name?: ThemeName) => {
-	// 主题状态
-	const themeActive = useLocalStorage<ThemeName>('theme-active', name || 'defaultLight') // 主题名称
-
-	// 主题激活状态 Ref
-	const themeActiveOverrides = ref<ThemeTemplate | null>(null)
-	// 是否暗黑
-
-	// const isDark = useDark()
-
-	// 禁用自动切换暗色模式避免错误
-	// const isDark = ref(false)
-	
-	// 是否暗黑 - 根据主题名称判断
-	const isDark = computed(() => {
-		// 根据主题名称判断是否为暗色主题
-		const currentTheme = themes[themeActive.value]
-		return currentTheme?.type === 'dark'
+export const useTheme = createGlobalState((name?: ThemeName) => {
+	// 所有页面和独立弹窗共用同一份偏好与系统监听。沿用原存储键，兼容既有手动选择。
+	const stored = useLocalStorage<ThemeName>('theme-active', name || 'defaultLight')
+	const prefersDark = usePreferredDark()
+	const themePreference = computed({
+		get: () => stored.value === 'system' || Object.prototype.hasOwnProperty.call(themes, stored.value) ? stored.value : 'defaultLight',
+		set: (value: ThemeName) => { stored.value = value },
 	})
-
-	// 主题
-	const theme = computed(() => {
-		return isDark.value ? darkTheme : lightTheme
+	// 系统切换仅改变生效的配色，保留用户选择的「跟随系统」。
+	const themeActive = computed({
+		get: () => themePreference.value === 'system'
+			? (prefersDark.value ? 'defaultDark' : 'defaultLight')
+			: themePreference.value,
+		set: (value: ThemeName) => { themePreference.value = value },
 	})
+	const themeActiveOverrides = shallowRef<ThemeTemplate | null>(null)
+	const isDark = computed(() => themes[themeActive.value]?.type === 'dark')
+	const theme = computed(() => isDark.value ? darkTheme : lightTheme)
 
 	// 主题继承修改
 	const themeOverrides = computed(() => {
-		return themeActiveOverrides.value?.themeOverrides || {}
+		const preset = themeActiveOverrides.value
+		const base = preset?.name === themeActive.value ? preset.themeOverrides : undefined
+		const project = projectThemes.value[themeActive.value]
+		if (!project) return base || {}
+		return { ...base, ...project, common: { ...base?.common, ...project.common } }
 	})
 
 	// 预设配置
@@ -147,7 +153,8 @@ export const useTheme = (name?: ThemeName) => {
 			const themeConfig = await themeItem.import()
 			const themeStyles = await themeItem.styleContent() // 获取主题样式内容
 			// 加载新样式
-			if (themeStyles || themeStyles) {
+			if (themeName !== themeActive.value) return
+			if (themeStyles) {
 				loadDynamicCss(themeStyles as string, 'theme-style')
 			}
 			// 更新激活的主题
@@ -169,29 +176,11 @@ export const useTheme = (name?: ThemeName) => {
 		return themeList
 	}
 
-	const scope = effectScope()
-	scope.run(() => {
-		watch(
-			themeActive,
-			(newVal, oldVal) => {
-				// 移除之前的主题类名
-				if (oldVal) {
-					document.documentElement.classList.remove(oldVal)
-				}
-				// 添加新的主题类名
-				document.documentElement.classList.add(newVal)
-				
-				// 更新主题名称
-				// themeActive.value = newVal
-				// 加载主题样式
-				loadThemeStyles(newVal)
-			},
-			{ immediate: true },
-		)
-		onScopeDispose(() => {
-			scope.stop()
-		})
-	})
+	watch(themeActive, (active, previous) => {
+		if (previous) document.documentElement.classList.remove(previous)
+		document.documentElement.classList.add(active)
+		loadThemeStyles(active)
+	}, { immediate: true })
 
 	return {
 		// 状态
@@ -200,6 +189,7 @@ export const useTheme = (name?: ThemeName) => {
 		presetsOverrides,
 		isDark,
 		themeActive,
+		themePreference,
 		// 方法
 		getThemeList, // 获取主题列表
 		cutDarkModeAnimation, // 切换暗黑模式动画
@@ -207,13 +197,13 @@ export const useTheme = (name?: ThemeName) => {
 		loadThemeStyles, // 加载主题样式
 		loadDynamicCss, // 动态加载CSS内容
 	}
-}
+})
 
-/**
- * @description 主题样式提取
- * @param {string[]} options 主题变量
- * @param options
- */
+export const useDiscreteTheme = createGlobalState(() => {
+	const { theme, themeOverrides } = useTheme()
+	return computed(() => ({ theme: theme.value, themeOverrides: themeOverrides.value }))
+})
+
 /**
  * @description 主题样式提取
  * @param {string[]} options 主题变量

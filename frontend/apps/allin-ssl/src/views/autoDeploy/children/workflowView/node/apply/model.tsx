@@ -235,7 +235,9 @@ export default defineComponent({
           {option.label ? (
             renderLabel(option)
           ) : (
-            <NText class="text-[#aaa]">{$t("t_0_1747990228780")}</NText>
+            <NText class="deploy-ca-placeholder" style={{ color: "var(--n-text-color-3, var(--app-text-3))" }}>
+              {$t("t_0_1747990228780")}
+            </NText>
           )}
         </NFlex>
       );
@@ -402,12 +404,11 @@ export default defineComponent({
                         overflowY: "auto",
                       },
                     })}
-                    node-props={(option: any) => ({
+                    node-props={() => ({
                       style: {
                         padding: "8px 12px",
                         cursor: "pointer",
                       },
-                      class: "hover:bg-[var(--setting-input-bg)]",
                     })}
                   >
                     <NInput

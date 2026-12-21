@@ -1,12 +1,12 @@
-import { defineComponent, ref } from "vue";
-import { NButton, NDropdown, NIcon, NSelect } from "naive-ui";
+import { defineComponent } from "vue";
+import { NButton, NDropdown, NIcon } from "naive-ui";
 import { useThemeCssVar } from "@baota/naive-ui/theme";
-import { $t } from "@locales/index";
-import { AddOutline, ChevronDown } from "@vicons/ionicons5";
+import { ChevronDown } from "@vicons/ionicons5";
 
 import { useController } from "./useController";
 import { useStore } from "./useStore";
 import BaseComponent from "@components/BaseLayout";
+import { ListBatchActions } from "@components/ListControls";
 import EmptyState from "@components/TableEmptyState";
 import styles from "./index.module.css";
 
@@ -64,7 +64,7 @@ export default defineComponent({
 									show-arrow={false}
 									width={100}
 								>
-									<NButton type="primary" size="large" class="gradient-primary-btn px-5">	
+									<NButton type="primary" size="medium" class="gradient-primary-btn px-5">
 										创建CA
 										<NIcon size="20" class="ml-2">
 											<ChevronDown />
@@ -72,7 +72,7 @@ export default defineComponent({
 									</NButton>
 								</NDropdown>
 							),
-							headerRight: () => <SearchComponent class="header-search" placeholder="请输入名称搜索" />,
+							headerRight: () => <SearchComponent class="header-search" size="medium" placeholder="请输入名称搜索" />,
 							content: () => (
 								<div class="rounded-lg">
 									<TableComponent
@@ -88,10 +88,8 @@ export default defineComponent({
 								</div>
 							),
 							footerLeft: () => (
-								<div class="mt-4 flex items-center gap-3">
-									<NSelect value="delete" options={[{ label: '删除', value: 'delete' }]} style={{ width: '120px' }} disabled={checkedRowKeysRef.value.length === 0} size="small" />
-									<NButton size="small" type="primary" disabled={checkedRowKeysRef.value.length === 0} onClick={handleBatchDelete}>批量操作</NButton>
-									<span class="text-gray-500">已选中 {checkedRowKeysRef.value.length} 项</span>
+								<div class="mt-4">
+									<ListBatchActions count={checkedRowKeysRef.value.length} onAction={handleBatchDelete} />
 								</div>
 							),
 							footerRight: () => (

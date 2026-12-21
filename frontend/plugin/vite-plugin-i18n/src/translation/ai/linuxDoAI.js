@@ -4,7 +4,7 @@ import { Utils } from '../../utils/index.js'
 
 export class LinuxDoAITranslator {
 	constructor(apiKey) {
-		this.apiKey = 'sk-RssqhbFck3eJrQsTW0sXBz7oqbObo3rmcUICzCrCSbxMC5y5'
+		this.apiKey = apiKey
 		this.baseURL = 'https://openai.h7ml.cn/v1/chat/completions'// 白嫖站，有时候可能不稳定
 		this.model = 'gemini-2.5-flash-preview-04-17'
 		// claude-3-7-sonnet-20250219

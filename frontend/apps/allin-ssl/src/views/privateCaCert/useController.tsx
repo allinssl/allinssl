@@ -1,7 +1,5 @@
-import { NButton, NFlex, NTag, type DataTableColumns, NRadioGroup, NRadio, NInput, NSelect, NFormItem, type FormRules } from 'naive-ui';
+import { NButton, NEllipsis, NFlex, NTag, type DataTableColumns, NRadioGroup, NRadio, NInput, NSelect, NFormItem, type FormRules } from 'naive-ui';
 import {
-  useTable,
-  useSearch,
   useMessage,
   useDialog,
   useModal,
@@ -10,6 +8,7 @@ import {
   useModalHooks,
   useLoadingMask,
 } from "@baota/naive-ui/hooks";
+import { useListSearch, useListTable } from "@components/ListControls";
 
 import { useError } from "@baota/hooks/error";
 import { useStore } from './useStore';
@@ -95,8 +94,10 @@ export const useController = () => {
 
         return (
           <div class="flex flex-col">
-            <div>{row.cn}</div>
-            {sanText && <div class="text-xl text-color5">SAN: {sanText}</div>}
+            <div><NEllipsis>{row.cn}</NEllipsis></div>
+            {sanText && <div class="text-xl text-color5">
+              <NEllipsis>SAN: {sanText}</NEllipsis>
+            </div>}
           </div>
         );
       },
@@ -159,7 +160,7 @@ export const useController = () => {
             textColor = "text-orange-500";
           } else {
             remainingText = `${remainingDays} 天后`;
-            textColor = "text-gray-500";
+            textColor = "text-[color:var(--form-hint)]";
           }
         } else if (remainingDays === 0) {
           remainingText = "今天到期";
@@ -230,7 +231,7 @@ export const useController = () => {
 
   // 表格实例
   const { TableComponent, PageComponent, loading, param, data, fetch } =
-    useTable<CertItem, GetLeafCertListParams>({
+    useListTable<CertItem, GetLeafCertListParams>({
       config: createColumns(),
       request: async (params: GetLeafCertListParams) => {
         const result = await fetchLeafCertList(params);
@@ -242,7 +243,7 @@ export const useController = () => {
     });
 
   // 搜索组件
-  const { SearchComponent } = useSearch({
+  const { SearchComponent } = useListSearch({
     onSearch: async (keyword: string) => {
       param.value.search = keyword;
     },
@@ -723,7 +724,7 @@ export const useCreateLeafCertController = (list: IntermediateCa[]) => {
                   onClose={() => removeSanInput(index)}
                 >
                   <NFlex align="center" size="small">
-                    <span class="text-xl text-gray-500 mr-1">
+                    <span class="text-xl text-[color:var(--form-hint)] mr-1">
                       {
                         sanTypeOptions.find((opt) => opt.value === item.type)
                           ?.label

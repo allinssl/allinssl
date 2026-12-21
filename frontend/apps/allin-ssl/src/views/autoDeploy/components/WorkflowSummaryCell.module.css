@@ -1,0 +1,62 @@
+.line {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 1.6em;
+}
+
+.trigger {
+	display: inline-flex;
+	min-width: 0;
+	max-width: 100%;
+}
+
+.trigger :global(.n-button),
+.trigger :global(.n-button__content) {
+	min-width: 0;
+	max-width: 100%;
+	flex-shrink: 1;
+}
+
+.label {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.line .toggle {
+	flex-shrink: 0;
+}
+
+.expanded {
+	flex-wrap: wrap;
+	gap: 0 12px;
+}
+
+.expanded .label {
+	white-space: normal;
+	overflow-wrap: anywhere;
+	text-align: left;
+	line-height: 1.6;
+}
+
+.detail {
+	max-width: min(360px, calc(100vw - 64px));
+	overflow-wrap: anywhere;
+}
+
+.detail dl {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 4px 16px;
+	margin: 0;
+}
+
+.detail dl:not(:first-child) {
+	margin: 8px 0 0;
+}
+
+.detail dd {
+	margin: 0;
+}

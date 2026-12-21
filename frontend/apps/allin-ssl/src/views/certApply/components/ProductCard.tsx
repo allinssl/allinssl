@@ -84,7 +84,7 @@ export default defineComponent({
     };
 
     return () => (
-      <div class="bg-[var(--content-bg-secondary)] relative border border-[var(--border-color-transparent)] rounded-[0.8rem] p-[2rem] transition-all duration-300 h-full flex flex-col shadow-sm hover:shadow-md hover:-translate-y-[0.2rem]">
+      <div class="bg-[var(--content-bg-secondary)] relative border border-[var(--border-color-transparent)] rounded-[0.8rem] p-[2rem] h-full flex flex-col shadow-sm">
         {props.product.discount < 1 && (
           <div class="absolute top-[1.2rem] right-[1.2rem] z-10">
             <NBadge type="success" value="推荐" />
@@ -104,7 +104,7 @@ export default defineComponent({
             <h3 class="font-semibold mb-[0.8rem] leading-tight text-[var(--color-card-title)]">
               {props.product.title}
             </h3>
-            <p class="text-[1.3rem] text-gray-500 m-0 leading-relaxed px-[0.8rem] text-color5">
+            <p class="text-[1.3rem] m-0 leading-relaxed px-[0.8rem] text-color5">
               {props.product.brand === "宝塔证书"
                 ? "宝塔证书是新国产证书品牌，支持 ECC、RSA 及我国商用密码 SM2 等标准算法，兼容国密浏览器"
                 : `${props.product.brand}是知名的证书颁发机构，提供高质量的SSL证书解决方案`}
@@ -115,19 +115,19 @@ export default defineComponent({
         <div class="flex-1 flex flex-col mt-0">
           <div class="text-[1.3rem] mb-[2.4rem] flex-1 text-left">
             <div class="flex mb-[1rem] leading-relaxed">
-              <span class="text-color5 font-medium text-gray-500 flex-none w-[9rem]">
+              <span class="text-color5 font-medium flex-none w-[9rem]">
                 支持域名数：
               </span>
               <span class="flex-1">{props.product.num}个</span>
             </div>
             <div class="flex mb-[1rem] leading-relaxed">
-              <span class="text-color5 font-medium text-gray-500 flex-none w-[9rem]">
+              <span class="text-color5 font-medium flex-none w-[9rem]">
                 支持通配符：
               </span>
               <span class="flex-1">{isWildcard.value ? "支持" : "不支持"}</span>
             </div>
             <div class="flex mb-[1rem] leading-relaxed">
-              <span class="text-color5 font-medium text-gray-500 flex-none w-[9rem]">
+              <span class="text-color5 font-medium flex-none w-[9rem]">
                 绿色地址栏：
               </span>
               <span class="flex-1">
@@ -135,13 +135,13 @@ export default defineComponent({
               </span>
             </div>
             <div class="flex mb-[1rem] leading-relaxed">
-              <span class="text-color5 font-medium text-gray-500 flex-none w-[9rem]">
+              <span class="text-color5 font-medium flex-none w-[9rem]">
                 支持小程序：
               </span>
               <span class="flex-1">支持</span>
             </div>
             <div class="flex mb-[1rem] leading-relaxed whitespace-nowrap overflow-hidden text-ellipsis">
-              <span class="text-color5 font-medium text-gray-500 flex-none w-[9rem]">
+              <span class="text-color5 font-medium flex-none w-[9rem]">
                 适用网站：
               </span>
               <span class="flex-1 whitespace-nowrap overflow-hidden text-ellipsis">
@@ -161,7 +161,7 @@ export default defineComponent({
           <div class="flex justify-between items-center mt-[1.6rem] pt-[1.6rem] border-t border-[var(--n-tab-border-color)]">
             <div class="flex-1 flex flex-col">
               <div class="flex items-baseline justify-start">
-                <span class="text-[2.2rem] font-bold text-red-500 leading-tight">
+                <span class="text-[2.2rem] font-bold text-[color:var(--offer-price)] leading-tight">
                   {props.formatPrice(props.product.price)}
                 </span>
                 <span class="text-[1.3rem] text-[#969696] ml-[0.4rem]">
@@ -174,7 +174,7 @@ export default defineComponent({
             </div>
             <NButton
               type="primary"
-              class="gradient-primary-btn flex-none transition-all duration-300 min-w-[9rem] hover:scale-105 hover:shadow-md"
+              class="gradient-primary-btn flex-none min-w-[9rem]"
               onClick={handleBuy}
               strong
               round

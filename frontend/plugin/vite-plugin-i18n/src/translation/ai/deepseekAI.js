@@ -4,7 +4,7 @@ import { Utils } from '../../utils/index.js'
 
 export class DeepSeekAITranslator {
 	constructor(apiKey) {
-		this.apiKey = 'sk-cdhgecffemwndfqfiohtzhzkqxkjtstqflnoeoazqxzhfswd'
+		this.apiKey = apiKey
 		this.baseURL = 'https://api.siliconflow.cn/v1/chat/completions'
 		this.model = 'deepseek-ai/DeepSeek-V3'
 	}

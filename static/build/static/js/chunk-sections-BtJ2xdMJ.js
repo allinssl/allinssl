@@ -1,0 +1,1 @@
+const t=[{key:"general",title:"常用设置",icon:"SettingOutlined"},{key:"notification",title:"告警通知",icon:"BellOutlined"},{key:"about",title:"关于我们",icon:"InfoCircleOutlined"}],e=Symbol("settingsTab");export{t as settingsSections,e as settingsTabKey};

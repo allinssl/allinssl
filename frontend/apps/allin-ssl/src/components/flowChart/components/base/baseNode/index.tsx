@@ -3,7 +3,6 @@ import { markRaw } from 'vue'
 import { useStore } from '@components/FlowChart/useStore'
 import nodeOptions from '@components/FlowChart/lib/config'
 import { useDialog } from '@baota/naive-ui/hooks'
-import { useTheme } from "@baota/naive-ui/theme";
 import { $t } from '@locales/index'
 import { CONDITION, EXECUTE_RESULT_CONDITION, START } from '@components/FlowChart/lib/alias'
 import { useNodeValidator } from '@components/FlowChart/lib/verify'
@@ -11,7 +10,7 @@ import { useNodeValidator } from '@components/FlowChart/lib/verify'
 import AddNode from '@components/FlowChart/components/other/addNode/index'
 import SvgIcon from '@components/SvgIcon'
 
-import type { BaseNodeData, NodeNum, BaseRenderNodeOptions, BaseNodeProps } from '@components/FlowChart/types'
+import type { BaseNodeData, BaseRenderNodeOptions, BaseNodeProps } from '@components/FlowChart/types'
 
 import styles from './index.module.css'
 import ErrorNode from '../errorNode/index'
@@ -65,51 +64,12 @@ export default defineComponent({
       [CONDITION, EXECUTE_RESULT_CONDITION].includes(props.node.type)
     );
 
-    // 是否是执行结果分支节点（执行结果条件节点）
-    const isExecuteResultBranch = computed(
-      () => props.node.type === EXECUTE_RESULT_CONDITION
-    );
-
-    const { isDark } = useTheme();
-    // 根据节点类型获取图标
-    const typeIcon: ComputedRef<string> = computed(() => {
-      const type = {
-        success: "flow-success",
-        fail: "flow-error",
-      };
-      // console.log(props.node.config?.type)
-      if (props.node.type === EXECUTE_RESULT_CONDITION)
-        return (type[props.node.config?.type as keyof typeof type] ||
-          "") as string;
-      return "";
-    });
-
-    // 根据节点类型获取图标颜色
-    const typeIconColor: ComputedRef<string> = computed(() => {
-      if (props.node.type === EXECUTE_RESULT_CONDITION) {
-        const type = props.node.config?.type as "success" | "fail" | undefined;
-        if (type === "success") {
-          return "var(--n-success-status-color)";
-        }
-        if (type === "fail") {
-          return "var(--n-error-primary-color)";
-        }
-      }
-      return isDark.value ? "#000000" : "#FFFFFF";
-    });
-
-    // 根据节点类型获取关闭图标颜色
-    const closeIconColor: ComputedRef<string> = computed(() => {
-      if (props.node.type === EXECUTE_RESULT_CONDITION && isDark.value) {
-        const type = props.node.config?.type as "success" | "fail" | undefined;
-        if (type === "success") {
-          return "#20a53a";
-        }
-        if (type === "fail") {
-          return "var(--n-error-primary-color)";
-        }
-      }
-      return isDark.value ? "#000" : isCondition.value ? "#333" : "#FFFFFF";
+    // 执行结果图标使用状态色，其他节点沿用标题配色。
+    const typeIcon = computed(() => {
+      if (props.node.type !== EXECUTE_RESULT_CONDITION) return;
+      const type = props.node.config?.type;
+      if (type === "success") return { name: "flow-success", color: "var(--n-success-color)" };
+      if (type === "fail") return { name: "flow-error", color: "var(--n-error-color)" };
     });
 
     // ====================== 数据监听与副作用 ======================
@@ -216,7 +176,6 @@ export default defineComponent({
           class={[
             styles.nodeContent,
             isCondition.value && styles.nodeCondition,
-            isExecuteResultBranch.value && styles.nodeExecuteResultBranch,
           ]}
           onClick={handleNodeClick}
         >
@@ -227,24 +186,16 @@ export default defineComponent({
               isCondition.value && styles.nodeConditionHeader,
               !typeIcon.value ? styles.nodeHeaderBranch : "",
             ]}
-            style={{
-              color: config.value?.title?.color,
-              backgroundColor: config.value?.title?.bgColor,
-            }}
           >
             {/* 节点图标 */}
             {typeIcon.value ? (
               <SvgIcon
-                icon={
-                  typeIcon.value
-                    ? typeIcon.value
-                    : config.value?.icon?.name || ""
-                }
+                icon={typeIcon.value.name}
                 class={[
                   styles.nodeIcon,
                   "!absolute top-[50%] left-[1rem] -mt-[.8rem]",
                 ]}
-                color={typeIconColor.value}
+                color={typeIcon.value.color}
               />
             ) : null}
 
@@ -273,7 +224,7 @@ export default defineComponent({
                 <SvgIcon
                   class={styles.nodeClose}
                   icon="close"
-                  color={closeIconColor.value}
+                  color="currentColor"
                 />
               </span>
             )}
@@ -301,7 +252,7 @@ export default defineComponent({
                   <SvgIcon
                     class={styles.nodeErrorIcon}
                     icon="tips"
-                    color="red"
+                    color="var(--n-error-color)"
                   />
                 </span>
                 {errorState.value.message && (

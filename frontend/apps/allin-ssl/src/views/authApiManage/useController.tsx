@@ -21,13 +21,12 @@ import {
 import {
 	useModal,
 	useDialog,
-	useTable,
-	useSearch,
 	useModalHooks,
 	useFormHooks,
 	useForm,
 	useLoadingMask,
 } from '@baota/naive-ui/hooks'
+import { useListSearch, useListTable } from '@components/ListControls'
 import { useError } from '@baota/hooks/error'
 import { isEmail, isIp, isPort, isUrl, isDomain } from '@baota/utils/business'
 import { $t } from '@locales/index'
@@ -253,7 +252,7 @@ export const useController = (): AuthApiManageControllerExposes => {
   ];
 
   // 表格实例
-  const { TableComponent, PageComponent, loading, param, fetch } = useTable<
+  const { TableComponent, PageComponent, loading, param, fetch } = useListTable<
     AccessItem,
     AccessListParams
   >({
@@ -270,7 +269,7 @@ export const useController = (): AuthApiManageControllerExposes => {
   });
 
   // 搜索实例
-  const { SearchComponent, search } = useSearch({
+  const { SearchComponent, search } = useListSearch({
     onSearch: (value) => {
       param.value.search = value;
       fetch();
@@ -1415,7 +1414,7 @@ export const useApiFormController = (
                     href="https://github.com/acme-dns/acme-dns"
                     target="_blank"
                     rel="noreferrer"
-                    class="ml-2 text-[#3296FA] underline"
+                    class="ml-2 text-[color:var(--channel-link,#3296FA)] underline"
                   >
                     官方项目地址
                   </a>
@@ -1633,7 +1632,7 @@ export const useApiFormController = (
                             v-slots={{
                               trigger: function() {
                                 return (
-                                  <span class="inline-flex ml-2 -mt-1 cursor-pointer text-base rounded-full w-[14px] h-[14px] justify-center items-center text-orange-600 border border-orange-600">
+                                  <span class="inline-flex ml-2 -mt-1 cursor-pointer text-base rounded-full w-[14px] h-[14px] justify-center items-center text-[color:var(--param-hint)] border border-current">
                                     ?
                                   </span>
                                 );
@@ -1660,7 +1659,7 @@ export const useApiFormController = (
               );
             }),
             useFormHelp([{
-              content: '<span class="text-[1.4rem] text-[#FF4314]">未来版本将取消自定义参数填写。</span>',
+              content: '<span class="text-[1.4rem] text-[color:var(--param-notice,#FF4314)]">未来版本将取消自定义参数填写。</span>',
               isHtml: true,
             }])
           );

@@ -137,6 +137,7 @@ const getDefaultColumnVisibility = (columns: any[]): ColumnVisibility => {
  */
 export default function useTable<T = Record<string, any>, Z extends Record<string, any> = Record<string, any>>({
 	config, // 表格列配置
+	resolveLayout,
 	request, // 数据请求函数
 	defaultValue = ref({}) as Ref<Z>, // 默认请求参数，支持响应式
 	watchValue = false, // 监听参数
@@ -167,6 +168,8 @@ export default function useTable<T = Record<string, any>, Z extends Record<strin
 				return columnVisibility.value[col.key] !== false
 			})
 		})
+
+		const layout = computed(() => resolveLayout?.(filteredColumns.value))
 
 		// 计算可见列的详细宽度信息
 		const visibleColumnsWidth = computed(() => {
@@ -331,7 +334,9 @@ export default function useTable<T = Record<string, any>, Z extends Record<strin
 			}
 
 			// 精确的 scroll-x 处理：确保容器宽度与内容宽度完全匹配
-			if (dynamicScrollX.value) {
+			if (layout.value) {
+				Object.assign(mergedProps, layout.value)
+			} else if (dynamicScrollX.value) {
 				// 始终使用动态计算的精确宽度，确保无浏览器自动拉伸
 				mergedProps.scrollX = dynamicScrollX.value
 			}
