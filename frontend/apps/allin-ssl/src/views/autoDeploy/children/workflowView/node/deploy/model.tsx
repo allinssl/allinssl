@@ -846,7 +846,7 @@ export default defineComponent({
 								onUpdateValue={(val) => (currentTab.value = val)}
 							>
 								{deployTabOptions.map((tab) => (
-									<NTabPane key={tab.name} name={tab.name} tab={tab.tab} />
+									<NTabPane key={tab.name} name={tab.name} v-slots={{ tab: () => tab.tab }} />
 								))}
 							</NTabs>
 						</div>
