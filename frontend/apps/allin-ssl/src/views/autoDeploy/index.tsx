@@ -4,7 +4,6 @@ import { $t } from '@/locales'
 import { useThemeCssVar } from '@baota/naive-ui/theme'
 import { ModuleRouterView as RouterView } from '@/modules'
 import { useController } from './useController'
-import { useRouter } from 'vue-router'
 
 import BaseComponent from '@components/BaseLayout'
 import EmptyState from '@components/TableEmptyState'
@@ -32,7 +31,6 @@ export default defineComponent({
 			handleCheck,
 			handleBatchAction,
 		} = useController()
-		const router = useRouter()
 		// 获取主题变量
 		const cssVar = useThemeCssVar([
 			'contentPadding', 'borderColor', 'headerHeight', 'iconColorHover',
@@ -41,12 +39,9 @@ export default defineComponent({
 			'successColor', 'errorColor', 'cardColor', 'actionColor', 'dividerColor', 'iconColor', 'boxShadow1',
 		])
 
-		watch(
-			() => router.currentRoute.value.path,
-			(val) => {
-				if (val === '/auto-deploy') fetch()
-			},
-		)
+		watch(hasChildRoutes, (isChild) => {
+			if (!isChild) fetch()
+		})
 
 		// 挂载时获取数据
 		onMounted(() => {

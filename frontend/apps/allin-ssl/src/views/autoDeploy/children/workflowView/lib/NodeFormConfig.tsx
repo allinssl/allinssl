@@ -173,42 +173,8 @@ export function createNodeFormConfig() {
 			return [this.input($t('t_6_1747280809615'), 'site_id', { placeholder: $t('t_24_1745735766826') })]
 		},
 
-		/**
-		 * 创建CDN相关字段
-		 * @param valueRef 值引用
-		 */
-		cdnDeploy() {
-			return [this.input($t('t_17_1745227838561'), 'domain', { placeholder: $t('t_0_1744958839535') })]
-		},
-
-		/**
-		 * 创建WAF相关字段
-		 */
-		wafDeploy() {
-			const regionOptions = [
-				{ label: 'cn-hangzhou', value: 'cn-hangzhou' },
-				{ label: 'ap-southeast-1', value: 'ap-southeast-1' },
-			]
-
-			return [
-				this.input($t('t_17_1745227838561'), 'domain', { placeholder: $t('t_0_1744958839535') }),
-				this.select($t('t_7_1747280808936'), 'region', regionOptions, {
-					placeholder: $t('t_25_1745735766651'),
-					defaultValue: 'cn-hangzhou',
-				}),
-			]
-		},
-
-		/**
-		 * 创建对象存储相关字段
-		 * @param valueRef 值引用
-		 */
-		storageDeploy() {
-			return [
-				this.input($t('t_17_1745227838561'), 'domain', { placeholder: $t('t_0_1744958839535') }),
-				this.input($t('t_7_1747280808936'), 'region', { placeholder: $t('t_25_1745735766651') }),
-				this.input($t('t_8_1747280809382'), 'bucket', { placeholder: $t('t_26_1745735767144') }),
-			]
+		domain() {
+			return this.input($t('t_17_1745227838561'), 'domain', { placeholder: $t('t_0_1744958839535') })
 		},
 
 		/**
@@ -224,7 +190,7 @@ export function createNodeFormConfig() {
 		leCdnDeploy() {
 			return [
 				this.input('站点ID', 'site_id', { placeholder: '请输入LeCDN站点ID' }),
-				this.input($t('t_17_1745227838561'), 'domain', { placeholder: $t('t_0_1744958839535') }),
+				this.domain(),
 			]
 		},
 

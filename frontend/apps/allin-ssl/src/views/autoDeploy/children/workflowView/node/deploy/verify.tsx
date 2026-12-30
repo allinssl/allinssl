@@ -54,8 +54,8 @@ export default {
 		return true
 	}, 'input'),
 
-	// 存储桶相关字段验证
-	region: validator.required('region', $t('t_25_1745735766651'), 'input'),
+	// 区域和存储桶校验
+	region: validator.required('region', $t('t_25_1745735766651')),
 	bucket: validator.required('bucket', $t('t_26_1745735767144'), 'input'),
 
 	// 插件相关字段验证

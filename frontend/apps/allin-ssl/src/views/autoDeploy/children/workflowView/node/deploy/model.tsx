@@ -21,6 +21,7 @@ import {
 import SvgIcon from '@components/svgIcon'
 import DnsProviderSelect from '@/components/dnsProviderSelect'
 import { ListSearch } from '@components/ListControls'
+import { regionField } from '@components/RegionSelect'
 
 import type { DeployNodeConfig, DeployNodeInputsConfig } from '@components/flowChart/types'
 import type { DnsProviderType } from '@/components/dnsProviderSelect/types'
@@ -102,8 +103,8 @@ export default defineComponent({
 		const siteOptions = ref<FormOption[]>([])
 		// 网站选项加载状态
 		const siteOptionsLoading = ref(false)
-		// 插件选项
-		const pluginOptions = ref<FormOption[]>([])
+		// 插件名称和方法共同确定区域列表
+		const currentPluginName = ref('')
 		// 插件方法选项
 		const pluginActionOptions = ref<FormOption[]>([])
 		// 插件方法选项加载状态
@@ -240,22 +241,17 @@ export default defineComponent({
 				case 'qiniu-oss':
 				case 'huaweicloud-cdn':
 				case 'doge-cdn':
-					config.push(...formConfig.cdnDeploy())
+					config.push(formConfig.domain())
 					break
 				case 'volcengine-cdn':
 				case 'volcengine-dcdn':
-					// 火山引擎CDN和DCDN部署参数
-					config.push(
-						formConfig.input($t('t_17_1745227838561'), 'domain', { placeholder: $t('t_0_1744958839535') }),
-						formConfig.input($t('t_7_1747280808936'), 'region', { placeholder: $t('t_25_1745735766651') }),
-					)
-					break
 				case 'aliyun-waf':
-					config.push(...formConfig.wafDeploy())
-					break
 				case 'tencentcloud-cos':
 				case 'aliyun-oss':
-					config.push(...formConfig.storageDeploy())
+					config.push(formConfig.domain(), regionField(param.value.provider, param.value))
+					if (param.value.provider === 'aliyun-oss' || param.value.provider === 'tencentcloud-cos') {
+						config.push(formConfig.input($t('t_8_1747280809382'), 'bucket', { placeholder: $t('t_26_1745735767144') }))
+					}
 					break
 				case 'aliyun-esa':
 					config.push(...formConfig.aliyunEsaDeploy())
@@ -583,11 +579,16 @@ export default defineComponent({
 				return []
 			}
 
+			const service = `${currentPluginName.value}-${paramRef.value.action}`
 			return params.map((paramItem: ParamConfig) => {
 				const fieldPath = `params.${paramItem.name}`
 				
 				// 初始化默认值
 				initializeParamValue(paramRef, paramItem)
+
+				if (paramItem.name === 'region' && (service === 'aliyun-oss' || service === 'aliyun-waf')) {
+					return regionField(service, paramRef.value.params, fieldPath)
+				}
 
 				switch (paramItem.type) {
 					case 'string':
@@ -662,6 +663,7 @@ export default defineComponent({
 				if (pluginName) {
 					const { data } = await getPlugins().fetch()
 					const selectedPlugin = data?.find((plugin: { name: string }) => plugin.name === pluginName)
+					currentPluginName.value = pluginName
 					const actions = selectedPlugin?.actions || []
 					pluginActionOptions.value = actions.map((item: any) => ({
 						label: `${item.description}`,
@@ -724,9 +726,9 @@ export default defineComponent({
 			if (param.value.provider === 'localhost') {
 				delete param.value.provider_id
 			}
-			// else {
-			// param.value.provider_id = props.node.config.provider_id
-			// }
+			if (param.value.provider === 'aliyun-waf' && param.value.region === undefined) {
+				param.value.region = 'cn-hangzhou'
+			}
 			
 			// 初始化配置模式和跳过开关为默认值
 			configMode.value = 'default'

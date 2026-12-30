@@ -113,7 +113,7 @@ export const useController = (): MonitorControllerExposes => {
 	const router = useRouter()
 
 	// 判断是否为子路由
-	const hasChildRoutes = computed(() => route.path !== '/monitor')
+	const hasChildRoutes = computed(() => route.name !== 'monitor')
 
 	/**
 	 * 创建表格列配置

@@ -120,7 +120,7 @@ export const useController = () => {
   const router = useRouter();
 
   // 判断是否为子路由
-  const hasChildRoutes = computed(() => route.path !== "/auto-deploy");
+  const hasChildRoutes = computed(() => route.name !== "autoDeploy");
 
   /**
    * @description 格式化执行周期显示

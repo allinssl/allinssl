@@ -5014,22 +5014,141 @@
     },
     "timestamp": "2025-04-27T06:36:55.318Z"
   },
-  "请输入区域": {
-    "text": "请输入区域",
+  "请选择或手动输入区域代码": {
+    "text": "请选择或手动输入区域代码",
     "key": "t_25_1745735766651",
     "translations": {
-      "zhCN": "请输入区域",
-      "zhTW": "請輸入區域",
-      "enUS": "Please enter the region",
-      "jaJP": "地域を入力してください",
-      "koKR": "지역을 입력하세요",
-      "ruRU": "Пожалуйста, введите регион",
-      "ptBR": "Por favor, insira a região",
-      "frFR": "Veuillez entrer la région",
-      "esAR": "Por favor, ingrese la región",
-      "arDZ": "الرجاء إدخال المنطقة"
+      "zhCN": "请选择或手动输入区域代码",
+      "zhTW": "請選擇或手動輸入區域代碼",
+      "enUS": "Select or enter a region code",
+      "jaJP": "リージョンコードを選択または入力してください",
+      "koKR": "리전 코드를 선택하거나 직접 입력하세요",
+      "ruRU": "Выберите или введите код региона",
+      "ptBR": "Selecione ou digite o código da região",
+      "frFR": "Sélectionnez ou saisissez un code de région",
+      "esAR": "Seleccioná o ingresá un código de región",
+      "arDZ": "اختر رمز المنطقة أو أدخله يدويًا"
     },
-    "timestamp": "2025-04-27T06:36:55.318Z"
+    "timestamp": "2026-12-30T04:02:54.944Z"
+  },
+  "官方文档": {
+    "text": "官方文档",
+    "key": "t_region_docs",
+    "translations": {
+      "zhCN": "官方文档",
+      "zhTW": "官方文件",
+      "enUS": "Official documentation",
+      "jaJP": "公式ドキュメント",
+      "koKR": "공식 문서",
+      "ruRU": "Официальная документация",
+      "ptBR": "Documentação oficial",
+      "frFR": "Documentation officielle",
+      "esAR": "Documentación oficial",
+      "arDZ": "الوثائق الرسمية"
+    },
+    "timestamp": "2026-12-30T03:29:33.000Z"
+  },
+  "按 OSS 存储桶的地域 ID 选择，例如杭州选 cn-hangzhou。": {
+    "text": "按 OSS 存储桶的地域 ID 选择，例如杭州选 cn-hangzhou。",
+    "key": "t_region_oss",
+    "translations": {
+      "zhCN": "按 OSS 存储桶的地域 ID 选择，例如杭州选 cn-hangzhou。",
+      "zhTW": "依 OSS 儲存貯體的地域 ID 選擇，例如杭州選 cn-hangzhou。",
+      "enUS": "Select the region ID of your OSS bucket, e.g. cn-hangzhou for Hangzhou.",
+      "jaJP": "OSS バケットのリージョン ID を選択します。杭州の場合は cn-hangzhou です。",
+      "koKR": "OSS 버킷의 리전 ID를 선택하세요. 예를 들어 항저우는 cn-hangzhou입니다.",
+      "ruRU": "Выберите идентификатор региона бакета OSS, например cn-hangzhou для Ханчжоу.",
+      "ptBR": "Selecione o ID da região do bucket do OSS, por exemplo, cn-hangzhou para Hangzhou.",
+      "frFR": "Sélectionnez l’ID de la région du bucket OSS, par exemple cn-hangzhou pour Hangzhou.",
+      "esAR": "Seleccione el ID de región del bucket de OSS, por ejemplo, cn-hangzhou para Hangzhou.",
+      "arDZ": "اختر معرّف منطقة حاوية OSS، مثل cn-hangzhou لمدينة هانغتشو."
+    },
+    "timestamp": "2026-12-30T03:29:33.000Z"
+  },
+  "按 COS 存储桶的地域简称选择，例如上海选 ap-shanghai。": {
+    "text": "按 COS 存储桶的地域简称选择，例如上海选 ap-shanghai。",
+    "key": "t_region_cos",
+    "translations": {
+      "zhCN": "按 COS 存储桶的地域简称选择，例如上海选 ap-shanghai。",
+      "zhTW": "依 COS 儲存貯體的地域簡稱選擇，例如上海選 ap-shanghai。",
+      "enUS": "Select the region code of your COS bucket, e.g. ap-shanghai for Shanghai.",
+      "jaJP": "COS バケットのリージョンコードを選択します。上海の場合は ap-shanghai です。",
+      "koKR": "COS 버킷의 리전 코드를 선택하세요. 예를 들어 상하이는 ap-shanghai입니다.",
+      "ruRU": "Выберите код региона бакета COS, например ap-shanghai для Шанхая.",
+      "ptBR": "Selecione o código da região do bucket do COS, por exemplo, ap-shanghai para Xangai.",
+      "frFR": "Sélectionnez le code de région du bucket COS, par exemple ap-shanghai pour Shanghai.",
+      "esAR": "Seleccione el código de región del bucket de COS, por ejemplo, ap-shanghai para Shanghái.",
+      "arDZ": "اختر رمز منطقة حاوية COS، مثل ap-shanghai لمدينة شنغهاي."
+    },
+    "timestamp": "2026-12-30T03:29:33.000Z"
+  },
+  "按 WAF 实例的防护区域选择，中国内地选杭州，其他地区选新加坡。": {
+    "text": "按 WAF 实例的防护区域选择，中国内地选杭州，其他地区选新加坡。",
+    "key": "t_region_waf",
+    "translations": {
+      "zhCN": "按 WAF 实例的防护区域选择，中国内地选杭州，其他地区选新加坡。",
+      "zhTW": "依 WAF 執行個體的防護區域選擇，中國內地選杭州，其他地區選新加坡。",
+      "enUS": "For WAF instances in mainland China, select cn-hangzhou. Elsewhere, select ap-southeast-1.",
+      "jaJP": "WAF インスタンスが中国本土にある場合は cn-hangzhou、それ以外は ap-southeast-1 を選択します。",
+      "koKR": "WAF 인스턴스가 중국 본토에 있으면 cn-hangzhou를, 그 외 지역이면 ap-southeast-1을 선택하세요.",
+      "ruRU": "Для экземпляров WAF в материковом Китае выберите cn-hangzhou, в остальных регионах — ap-southeast-1.",
+      "ptBR": "Para instâncias do WAF na China continental, selecione cn-hangzhou. Nas demais regiões, selecione ap-southeast-1.",
+      "frFR": "Pour une instance WAF en Chine continentale, sélectionnez cn-hangzhou. Ailleurs, sélectionnez ap-southeast-1.",
+      "esAR": "Para instancias de WAF en China continental, seleccione cn-hangzhou. En otras regiones, seleccione ap-southeast-1.",
+      "arDZ": "لمثيلات WAF في بر الصين الرئيسي اختر cn-hangzhou، وللمناطق الأخرى اختر ap-southeast-1."
+    },
+    "timestamp": "2026-12-30T03:29:33.000Z"
+  },
+  "此区域用于 CDN 接口签名，官方推荐使用 cn-north-1。": {
+    "text": "此区域用于 CDN 接口签名，官方推荐使用 cn-north-1。",
+    "key": "t_region_cdn",
+    "translations": {
+      "zhCN": "此区域用于 CDN 接口签名，官方推荐使用 cn-north-1。",
+      "zhTW": "此區域用於 CDN API 簽章，官方建議使用 cn-north-1。",
+      "enUS": "Volcengine recommends cn-north-1 for signing CDN API requests.",
+      "jaJP": "CDN API のリクエスト署名には cn-north-1 が推奨されています。",
+      "koKR": "CDN API 요청 서명에는 cn-north-1을 권장합니다.",
+      "ruRU": "Для подписи запросов к API CDN компания Volcengine рекомендует cn-north-1.",
+      "ptBR": "A Volcengine recomenda cn-north-1 para assinar solicitações da API do CDN.",
+      "frFR": "Volcengine recommande cn-north-1 pour signer les requêtes de l’API CDN.",
+      "esAR": "Volcengine recomienda cn-north-1 para firmar solicitudes de la API de CDN.",
+      "arDZ": "توصي Volcengine باستخدام cn-north-1 لتوقيع طلبات واجهة CDN."
+    },
+    "timestamp": "2026-12-30T03:29:33.000Z"
+  },
+  "此区域用于 DCDN 接口签名，官方示例使用 cn-beijing。": {
+    "text": "此区域用于 DCDN 接口签名，官方示例使用 cn-beijing。",
+    "key": "t_region_dcdn",
+    "translations": {
+      "zhCN": "此区域用于 DCDN 接口签名，官方示例使用 cn-beijing。",
+      "zhTW": "此區域用於 DCDN API 簽章，官方範例使用 cn-beijing。",
+      "enUS": "The official DCDN API example uses cn-beijing for request signing.",
+      "jaJP": "DCDN API の公式例ではリクエスト署名に cn-beijing を使用します。",
+      "koKR": "DCDN API 공식 예제에서는 요청 서명에 cn-beijing을 사용합니다.",
+      "ruRU": "В официальном примере для подписи запросов к API DCDN используется cn-beijing.",
+      "ptBR": "O exemplo oficial usa cn-beijing para assinar solicitações da API do DCDN.",
+      "frFR": "L’exemple officiel utilise cn-beijing pour signer les requêtes de l’API DCDN.",
+      "esAR": "El ejemplo oficial usa cn-beijing para firmar solicitudes de la API de DCDN.",
+      "arDZ": "يستخدم المثال الرسمي cn-beijing لتوقيع طلبات واجهة DCDN."
+    },
+    "timestamp": "2026-12-30T03:29:33.000Z"
+  },
+  "Route 53 全球账户选 us-east-1，中国区账户选 cn-northwest-1。": {
+    "text": "Route 53 全球账户选 us-east-1，中国区账户选 cn-northwest-1。",
+    "key": "t_region_route53",
+    "translations": {
+      "zhCN": "Route 53 全球账户选 us-east-1，中国区账户选 cn-northwest-1。",
+      "zhTW": "Route 53 全球帳戶選 us-east-1，中國區帳戶選 cn-northwest-1。",
+      "enUS": "For Route 53, select us-east-1 for global accounts or cn-northwest-1 for AWS China accounts.",
+      "jaJP": "Route 53 のグローバルアカウントは us-east-1、中国アカウントは cn-northwest-1 を選択します。",
+      "koKR": "Route 53 글로벌 계정은 us-east-1을, 중국 계정은 cn-northwest-1을 선택하세요.",
+      "ruRU": "Для Route 53 выберите us-east-1 для глобальных аккаунтов или cn-northwest-1 для аккаунтов AWS China.",
+      "ptBR": "No Route 53, selecione us-east-1 para contas globais ou cn-northwest-1 para contas da AWS China.",
+      "frFR": "Pour Route 53, choisissez us-east-1 pour un compte mondial ou cn-northwest-1 pour un compte AWS Chine.",
+      "esAR": "En Route 53, seleccione us-east-1 para cuentas globales o cn-northwest-1 para cuentas de AWS China.",
+      "arDZ": "في Route 53 اختر us-east-1 للحسابات العالمية أو cn-northwest-1 لحسابات AWS الصين."
+    },
+    "timestamp": "2026-12-30T03:29:33.000Z"
   },
   "请输入存储桶": {
     "text": "请输入存储桶",

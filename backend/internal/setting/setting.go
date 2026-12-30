@@ -199,7 +199,7 @@ func Restart() {
 }
 
 func GetVersion() (map[string]string, error) {
-	version := "v1.1.5"
+	version := "v1.1.6"
 	update := "0"
 	newVersionObj, err := http.Get("https://allinssl.bt.cn/version.json")
 	if err != nil {

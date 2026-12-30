@@ -1,0 +1,1 @@
+import{s}from"./chunk-index.module-DBMU-I5T.js";import{aD as t,aw as e,av as a}from"./main-7QyXXfbT.js";const n=t({name:"EndNode",setup(){return()=>e("div",{class:"flex flex-col items-center justify-center"},[e("div",{class:s.endNode},null),e("div",{class:s.endNodeTxt},[a("流程结束")])])}});export{n as default};

@@ -1,0 +1,1 @@
+import{aD as e,aw as u,av as a}from"./main-7QyXXfbT.js";const t=e({name:"BranchNode",props:{node:{type:Object,default:()=>({})}},setup(){return()=>u("div",null,[a("渲染节点失败，请检查类型是否支持")])}});export{t as default};

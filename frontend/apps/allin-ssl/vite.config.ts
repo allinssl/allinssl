@@ -73,8 +73,8 @@ export default defineConfig({
     }),
     // vite mcp 引入，解决数据构建文件
     VueMcp(),
-    // i18n生成器
-    pluginI18n(),
+    // 测试直接读取项目语言包，避免生成器用缓存覆盖手工维护的文案。
+    !process.env.VITEST && pluginI18n(),
   ],
   resolve: {
     // 别名配置

@@ -27,6 +27,7 @@ import {
 	useLoadingMask,
 } from '@baota/naive-ui/hooks'
 import { useListSearch, useListTable } from '@components/ListControls'
+import { regionField } from '@components/RegionSelect'
 import { useError } from '@baota/hooks/error'
 import { isEmail, isIp, isPort, isUrl, isDomain } from '@baota/utils/business'
 import { $t } from '@locales/index'
@@ -835,8 +836,8 @@ export const useApiFormController = (
       },
       region: {
         required: true,
-        message: "请输入Region",
-        trigger: "input",
+        message: $t("t_25_1745735766651"),
+        trigger: "change",
       },
       "config.name": {
         required: true,
@@ -1188,9 +1189,7 @@ export const useApiFormController = (
             showPasswordOn: "click",
             allowInput: noSideSpace,
           }),
-          useFormInput("Region", "config.region", {
-            allowInput: noSideSpace,
-          })
+          regionField("aws", param.value.config, "config.region")
         );
         break;
       case "azure":

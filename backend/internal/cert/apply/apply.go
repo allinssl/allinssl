@@ -615,21 +615,13 @@ func GetCert(runId string, domainArr []string, endDay int, source string, logger
 	return certResult(matchedCert.Data), nil
 }
 
-// 解析旧证书并生成 RFC 9773 要求的 replaces CertID。
-func getARILeafAndReplacesID(certPEM any) (*x509.Certificate, string, error) {
+// 解析用于查询 ARI 续签建议的旧证书。
+func getARILeaf(certPEM any) (*x509.Certificate, error) {
 	certStr, ok := certPEM.(string)
 	if !ok || certStr == "" {
-		return nil, "", fmt.Errorf("证书内容为空")
+		return nil, fmt.Errorf("证书内容为空")
 	}
-	leaf, err := public.ParseCertificate([]byte(certStr))
-	if err != nil {
-		return nil, "", err
-	}
-	replacesCertID, err := certificate.MakeARICertID(leaf)
-	if err != nil {
-		return leaf, "", err
-	}
-	return leaf, replacesCertID, nil
+	return public.ParseCertificate([]byte(certStr))
 }
 
 // ARI 不可用时回退原来的 end_day 续签判断，避免影响旧行为。
@@ -643,19 +635,15 @@ func fallbackLocalRenewalDecision(matchedCert *MatchedCert, endDay int, logger *
 }
 
 // 根据 CA 返回的 ARI renewalInfo 判断本次是否跳过续签。
-// 返回值中的 string 是下新订单时要携带的 replaces CertID。
-func shouldSkipByARI(client *lego.Client, matchedCert *MatchedCert, endDay int, logger *public.Logger) (bool, string) {
-	leaf, replacesCertID, err := getARILeafAndReplacesID(matchedCert.Data["cert"])
+func shouldSkipByARI(client *lego.Client, matchedCert *MatchedCert, endDay int, logger *public.Logger) bool {
+	leaf, err := getARILeaf(matchedCert.Data["cert"])
 	if err != nil {
 		logger.Debug("ARI证书解析失败，回退本地续签判断：" + err.Error())
-		return fallbackLocalRenewalDecision(matchedCert, endDay, logger), ""
-	}
-	if replacesCertID != "" {
-		logger.Debug("ARI replaces CertID: " + replacesCertID)
+		return fallbackLocalRenewalDecision(matchedCert, endDay, logger)
 	}
 	if matchedCert.DaysLeft <= 0 {
 		logger.Debug("ARI已启用，但本地证书已过期，继续申请新证书")
-		return false, replacesCertID
+		return false
 	}
 
 	renewalInfo, err := client.Certificate.GetRenewalInfo(certificate.RenewalInfoRequest{Cert: leaf})
@@ -665,7 +653,7 @@ func shouldSkipByARI(client *lego.Client, matchedCert *MatchedCert, endDay int, 
 		} else {
 			logger.Debug("ARI查询失败，回退本地续签判断：" + err.Error())
 		}
-		return fallbackLocalRenewalDecision(matchedCert, endDay, logger), replacesCertID
+		return fallbackLocalRenewalDecision(matchedCert, endDay, logger)
 	}
 
 	logger.Debug(fmt.Sprintf("ARI建议续签窗口：%s - %s", renewalInfo.SuggestedWindow.Start.Format(time.RFC3339), renewalInfo.SuggestedWindow.End.Format(time.RFC3339)))
@@ -677,11 +665,11 @@ func shouldSkipByARI(client *lego.Client, matchedCert *MatchedCert, endDay int, 
 	renewAt := renewalInfo.ShouldRenewAt(now, 0)
 	if renewAt == nil || renewAt.After(now) {
 		logger.Debug("ARI建议当前暂不续签，本次跳过申请并复用本地证书")
-		return true, replacesCertID
+		return true
 	}
 
 	logger.Debug("ARI建议当前执行续签，继续申请新证书")
-	return false, replacesCertID
+	return false
 }
 
 func Apply(cfg map[string]any, logger *public.Logger) (map[string]any, error) {
@@ -921,7 +909,6 @@ func Apply(cfg map[string]any, logger *public.Logger) (map[string]any, error) {
 		return nil, fmt.Errorf("参数错误：_runId")
 	}
 	var matchedCert *MatchedCert
-	var replacesCertID string
 	if ariEnabled {
 		logger.Debug("ARI renewal info enabled")
 		matchedCert, err = FindMatchedCert(runId, domainArr, certSource)
@@ -949,9 +936,7 @@ func Apply(cfg map[string]any, logger *public.Logger) (map[string]any, error) {
 	}
 	// 获取 DNS 验证提供者
 	if ariEnabled && matchedCert != nil {
-		var skip bool
-		skip, replacesCertID = shouldSkipByARI(client, matchedCert, endDay, logger)
-		if skip {
+		if shouldSkipByARI(client, matchedCert, endDay, logger) {
 			return certResult(matchedCert.Data), nil
 		}
 		logger.Debug("ARI indicates renewal should continue")
@@ -1026,10 +1011,6 @@ func Apply(cfg map[string]any, logger *public.Logger) (map[string]any, error) {
 	request := certificate.ObtainRequest{
 		Domains: domainArr,
 		Bundle:  true,
-	}
-	// CA 支持 ARI 时，lego 会把 ReplacesCertID 转成 newOrder 的 replaces 字段。
-	if replacesCertID != "" {
-		request.ReplacesCertID = replacesCertID
 	}
 
 	certObj, err := client.Certificate.Obtain(request)
